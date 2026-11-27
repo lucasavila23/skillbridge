@@ -5,6 +5,14 @@ Replaces v1 (paid projects for small businesses), kept in the
 [v1 archive](archive/v1-paid-projects/opportunity.md) with the
 [reasons for the pivot](archive/v1-paid-projects/README.md).
 
+**Direction update, 2026-11-11:** the user chose a feed of challenges linked to
+actual job postings, team formation and individual/team leaderboards for company
+discovery. SkillBridge defines requirements and owns certification. The team
+also reports that students prefer a less formal, more social/competitive process;
+underlying source details are pending. See the [new finding and decisions](validation/social-competition-feedback-2026-11-11.md)
+and [mission draft](../specs/mission.md). The October model below remains the
+prior baseline pending alignment; it is not evidence that this new direction works.
+
 Tags: **Evidence** (linked), **Decision** (team), **Hypothesis** (untested).
 
 ## Business idea (one line)
