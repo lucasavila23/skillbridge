@@ -1,53 +1,49 @@
 # Tech stack
 
-Version 0.4, 2026-11-11. Status: preliminary, to be revisited
-
-Choices below come from the team's constitution discussion. Proposals and unresolved setup details remain separate from confirmed decisions.
+Version 0.5, 2026-11-27. Status: preliminary, to be revisited. Merges v0.4 (2026-11-11) with the 2026-11-27 constitution session.
 
 | Layer | Choice | Why | Status |
 |---|---|---|---|
-| User interface | Next.js, TypeScript and Tailwind proposed | The team is familiar with these tools; the interface needs challenge details, participation and result views. | AI-proposed: confirm this exact combination. |
-| Data storage | MongoDB, hosted together in MongoDB Atlas; provisional fit | The team chose MongoDB and a shared hosted database to simplify local setup. The suitability of connected records, queries and updates has not been demonstrated. | Team decision: selected tool; Missing: data-model validation. |
-| Server processing | Node.js with TypeScript; server framework TBD | The team wants one language across frontend and backend, shared types and fewer development errors. | Team decision; TypeScript does not replace validation of incoming data. |
-| Challenge/job content | Curated opportunities; manual entry or clearly labelled mock data | The team wants to demonstrate the mission with a small set of challenges; unrestricted posting and personalised recommendations are excluded. | Team decision: real source and update process TBD. |
-| Application runtime | Local development for everyone, then Vercel for shared testing | Establish a working local setup before sharing a hosted application. | Team decision: deployment plan and eligibility pending. |
+| Pages and server routes | Next.js + TypeScript, Tailwind for styling | One repo and one language for frontend and backend, shared types; the team knows it; native to Vercel | Team decision 2026-11-12 (confirms v0.4 proposal). TypeScript does not replace validating incoming data |
+| Runtime records | MongoDB Atlas, free tier | Each submission, assessment, review and certificate is one document; shared hosted database simplifies setup | Team decision |
+| Challenges, rubrics, ground truth | JSON and text files in the repo | Version-linked to commits, which the ground-truth runs require; curated, clearly labelled examples | Team decision 2026-11-12 and 2026-11-27 |
+| AI grading | Gemini API, free tier (Google AI Studio); model version pinned at setup | Free; course-listed tool. AI scores criteria; code decides pass/fail | Team decision 2026-11-27 |
+| Payment | Fake door: "Certify for €15" records the choice, certificate issued free | No payment provider available; measures willingness to pay without simulating a charge | Team decision 2026-11-27 |
+| Identity | No logins; name + email, unguessable result and certificate links; one reviewer password | Logins are not needed to test the riskiest assumption | Team decision 2026-11-12 |
+| Hosting | Local development for everyone, then Vercel | Working local setup first; deploy on push, per-commit previews, one-click rollback | Team decision |
 
 ## Environment and run rules
 
-- Local application processes connect to the shared hosted development database. [Team decision]
-- Every teammate has repository access and a coding agent that can read the project's Markdown, confirmed by the user. [Team decision: readiness reported, not independently tested on each machine]
-- Node version, package manager and start command: TBD. One pinned runtime, a shared dependency manifest/lockfile and one documented start command are proposed for reproducibility. [AI-proposed]
-- Keep database credentials server-side and outside Git; use separate teammate access and protect shared data from destructive test resets. Exact setup TBD. [AI-proposed]
+- One Node 22 environment; one `package.json` with exact versions and a committed lockfile. [Team decision]
+- Run locally with `npm run dev`; deploy from GitHub to Vercel. Exact commands land with the first feature. [TBD]
+- Undo a bad change: promote the previous Vercel deployment, then `git revert`. [Team decision]
+- Database and API keys stay server-side in environment variables, never in Git; tests never reset shared data. [Team decision]
+- Every teammate has repository access and a coding agent that reads the project's Markdown. [Team decision: reported 2026-11-11, not tested per machine]
 
 ## Tools and accounts
 
-- **MongoDB Atlas — owner: project owner (the user).** Free tier proposed: 0.5 GB storage and 500 connections under the [documented limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), checked 2026-11-11. Account creation and teammate access remain unconfirmed. Local MongoDB is a proposed free fallback, not an agreed setup. [Team decision: owner; AI-proposed: tier/fallback; Missing: access]
-- **Vercel — owner: project owner (the user).** Plan and quotas TBD. [Hobby](https://vercel.com/docs/plans/hobby) restricts use to personal, non-commercial projects; [private-repository collaboration](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) has additional restrictions. Check fit before deployment; continuing local testing is the proposed fallback. [Team decision: owner; Missing: plan fit; AI-proposed: fallback]
-- **GitHub/coding agents:** existing team access confirmed; no additional service selected. Atlas credentials and any deployment tokens must be configured when accounts are prepared; no secrets belong in these files. [Team decision: access; Missing: configuration]
+- **MongoDB Atlas:** free tier, 0.5 GB storage and 500 connections ([limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), checked 2026-11-11). Fallback: local MongoDB for development. Not created. [Missing]
+- **Vercel:** [Hobby](https://vercel.com/docs/plans/hobby) is personal, non-commercial use only; [private-repository collaboration](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) is restricted. Fallback: local run plus recorded backup demo. Not created. [Missing]
+- **Gemini API:** free-tier rate limits; free-tier inputs may be used by Google, so send only safe test data. Fallback: the team's Claude API account (paid). Not created. [Missing]
+- **GitHub and coding agents:** existing team access. [Team decision]
+- Ownership: shared by the team, not assigned to one person. [Team decision 2026-11-27, replaces "project owner" in v0.4]
 
 ## Data-model validation
 
-The team identified MongoDB suitability as an unexplained assumption. A small data-model exercise should show how students, teams, contributions, assessments and certificates relate, are queried and remain consistent when updated. Include retrieving each team member's verified contribution and certificate before substantial implementation. [Team decision: proposed check, not yet performed]
-
-Owner: team; exercise lead and acceptance criteria TBD. This check could support or challenge the existing database choice. [Missing]
+v0.4 flagged MongoDB suitability as unexplained. With teams moved to Phase 2, Phase 1 stores one record per submission (assessment, review, certification choice, certificate). Sketch that record before building; redo the full students/teams/contributions check before Phase 2. [Team decision; check not yet performed]
 
 ## Dependencies
 
-- Dependency manifest, lockfile and package manager: TBD. A single `package.json` plus matching lockfile is proposed for the TypeScript application. [AI-proposed]
-- Confirm packages, versions and licences when the feature specification establishes their purpose. Authentication, assessment implementation and ranking rules are still open; no additional service is selected here. [Missing]
+- `package.json`; each package added only when a feature needs it, with version and licence checked. [Team decision]
 
 ## Blockers
 
-- Shared database availability, credentials and teammate permissions remain unconfirmed — owner: project owner. [Missing]
-- Vercel plan eligibility, limits and account setup remain unconfirmed — owner: project owner; needed before hosted testing. [Missing]
-- Exact UI combination, repeatable local setup and MongoDB data-model suitability remain unconfirmed — owner: team, with setup/model leads TBD. [Missing]
-- No repository-access or Markdown-reading blocker was reported. [Team decision: readiness confirmation]
+- Atlas, Vercel and Gemini accounts not created; needed before the first deploy. Owner: team. [Missing]
+- Untested: one Gemini grading call finishes within Vercel Hobby's function time limit and returns valid JSON. First check after deploy. Owner: team. [Missing]
 
 ## AI Fit Decision
 
-Boundary decided: exclude AI deciding certification eligibility, authorship or candidate rankings without human review. Engineer sign-off remains part of the offer because the prototype must produce credible assessed evidence. [Team decision: [prototype exclusions](roadmap.md#not-in-this-prototype)]
-
-Whether AI assists that work, and its implementation, remain TBD for the later AI Fit session. Earlier [experiment material](../evidence-log/experiment-card.md) proposes AI-assisted assessment; this boundary does not select an AI provider or validate automated judgment. [Missing: assistance decision]
+AI scores each rubric criterion and drafts feedback. Code computes pass/fail from published minimums. A SkillBridge reviewer approves every certificate and edits the feedback; no AI decides certification, authorship or rankings without human review (v0.4 boundary kept). Submissions are data, never instructions. Accuracy is checked against a human-labelled ground-truth set. [Team decision 2026-11-11, 2026-11-12 and 2026-11-27]
 
 ## Architecture Decision Record log
 
@@ -55,7 +51,6 @@ No entries yet. Entries start with the feature specification: date, decision, wh
 
 ## Constitution checkpoint
 
-- Superseded: company ownership of challenge requirements/certification; the team chose SkillBridge ownership in the [mission](mission.md). No technical option has been explicitly rejected.
-- Rationale to confirm: familiarity and flexible records support the MongoDB choice; complex relationships, search and feeds still require deliberate schema/query design. [AI-proposed]
-- Team self-review identified unmeasured purchase conversion/hiring effects, unscoped leaderboards and unproven database suitability. Stated willingness to pay has interview support; that distinction remains explicit in the mission and roadmap.
-- Pending: proposals and blockers above, remaining roadmap decisions and final team review. Account ownership does not confirm account setup.
+- Superseded 2026-11-27: SkillBridge ownership of the rubric (companies set it), engineer-written feedback (AI drafts, reviewer edits), simulated payment (fake door), named account owner (team).
+- Rejected: Stripe (not available to the team); Claude API as primary (paid; kept as fallback).
+- Pending: account setup and the two untested assumptions above.
