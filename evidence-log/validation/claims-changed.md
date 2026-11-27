@@ -1,6 +1,6 @@
 # Claims changed by real-user evidence
 
-**Updated 2026-10-27.** Answers the Challenge II feedback: "Talk to a handful of real
+**Updated 2026-11-11.** Answers the Challenge II feedback: "Talk to a handful of real
 target users, both students and small business owners, and write down which of
 your claims changed", and "the link between what changed and what you learned
 isn't clear" ([feedback response](../feedback-response.md#challenge-ii-venture-skeleton-v01-65--80)).
@@ -11,6 +11,23 @@ the older pilot report also describes actual activity without underlying logs.
 Row 5 is desk research. Samples are never added together because participants
 may overlap. The [current audit](evidence-discipline.md) distinguishes favourable
 reported concept comparisons from a completed formal v2 result.
+
+## 11 November: reported preference for social competition
+
+The team [reports that students find LinkedIn-like platforms too formal and
+prefer a more social, competitive process](social-competition-feedback-2026-11-11.md).
+The user confirmed student interviews across different universities; participant
+count, dates and underlying answers have not yet been supplied. This is a new
+team-reported finding, not an addition to earlier sample
+counts or proof of adoption.
+
+**Team response:** a feed of challenges linked to actual job postings, visible
+requirements, team creation, individual/team leaderboards and company discovery
+of candidates. SkillBridge owns the assessment requirements and certification.
+These choices are reflected in the [mission](../../specs/mission.md).
+Fair ranking, voluntary visibility, source verification and employer use remain
+open. Earlier rounds and their findings below are preserved; their results do
+not validate the newly proposed competition model.
 
 ## Who we talked to
 
