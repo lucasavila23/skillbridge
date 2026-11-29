@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
+import { checkSubmission } from "@/lib/submission-rules";
 import { reviewerDecision, reviewerLogin, submitSolution, type FormState } from "@/app/actions";
 import { button, buttonGhost, input } from "./ui";
 
@@ -13,18 +14,38 @@ function ErrorLine({ state }: { state: FormState }) {
 export function SubmitForm({ challengeId }: { challengeId: string }) {
   const [state, action, pending] = useActionState(submitSolution, {});
   const [files, setFiles] = useState<File[]>([]);
+  const [fileError, setFileError] = useState<string>();
   const kb = Math.ceil(files.reduce((n, f) => n + f.size, 0) / 1000);
+
+  async function pick(list: File[]) {
+    setFiles(list);
+    if (!list.length) return setFileError(undefined);
+    // Same rules as the server (which still checks), so a bad file is caught before uploading.
+    const raw = await Promise.all(list.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
+    const r = checkSubmission("x", "x@example.test", raw);
+    setFileError(r.ok ? undefined : r.error);
+  }
+
   return (
-    <form action={action} className="space-y-4">
+    <form
+      // onSubmit instead of action={...}: React would otherwise clear every field, files included, after an error.
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (fileError) return;
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="space-y-4"
+    >
       <input type="hidden" name="challengeId" value={challengeId} />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1 text-sm">
           <span className="font-medium">Name</span>
-          <input name="name" required defaultValue={state.name} className={input} autoComplete="name" />
+          <input name="name" required className={input} autoComplete="name" />
         </label>
         <label className="space-y-1 text-sm">
           <span className="font-medium">Email</span>
-          <input name="email" type="email" required defaultValue={state.email} className={input} autoComplete="email" />
+          <input name="email" type="email" required className={input} autoComplete="email" />
         </label>
       </div>
       <label className="block space-y-1 text-sm">
@@ -34,21 +55,35 @@ export function SubmitForm({ challengeId }: { challengeId: string }) {
           type="file"
           multiple
           required
-          onChange={(e) => setFiles([...(e.target.files ?? [])])}
+          onChange={(e) => pick([...(e.target.files ?? [])])}
           className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-medium file:text-indigo-700"
         />
         <span className="block text-slate-500">
-          Up to 5 plain-text code files plus one README.md, 100 KB in total.
-          {files.length > 0 && ` Selected: ${files.length} file(s), ${kb} KB.`}
+          Up to 5 plain-text code files plus one README.md, 100 KB in total. Select them all at once.
         </span>
       </label>
+      {files.length > 0 && (
+        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 text-sm">
+          {files.map((f) => (
+            <li key={f.name} className="flex justify-between px-3 py-1.5">
+              <span className="font-mono">{f.name}</span>
+              <span className="text-slate-500">{Math.max(1, Math.ceil(f.size / 1000))} KB</span>
+            </li>
+          ))}
+          <li className="flex justify-between px-3 py-1.5 text-slate-500">
+            <span>{files.length} file(s)</span>
+            <span>{kb} KB of 100</span>
+          </li>
+        </ul>
+      )}
+      {fileError && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{fileError}</p>}
       <p className="text-xs text-slate-500">
         Your work is graded by AI against the rubric above. Do not include personal data or secrets in your files.
         You get two attempts per challenge.
       </p>
       <ErrorLine state={state} />
-      <button className={button} disabled={pending}>
-        {pending ? "Submitting and grading…" : "Submit for grading"}
+      <button className={button} disabled={pending || !!fileError}>
+        {pending ? "Submitting and grading… (up to a minute)" : "Submit for grading"}
       </button>
     </form>
   );

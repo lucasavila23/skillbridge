@@ -22,7 +22,7 @@ const tones = {
 };
 
 export function Badge({ tone, children }: { tone: keyof typeof tones; children: React.ReactNode }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${tones[tone]}`}>{children}</span>;
 }
 
 export const button =
