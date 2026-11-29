@@ -1,6 +1,6 @@
 # SkillBridge build log
 
-**Updated 2026-11-29.** This log records what we did, what we are building and what is next. The diagram source is in [build-log.mmd](build-log.mmd); GitHub renders the copies below.
+**Updated 2026-11-29 (frontend, grading, database).** This log records what we did, what we are building and what is next. The diagram source is in [build-log.mmd](build-log.mmd); GitHub renders the copies below.
 
 ## What we are building
 
@@ -22,8 +22,8 @@ timeline
   title SkillBridge Phase 1
   12 Nov : Feature chosen (AI-assessed certification) : Design + 10-task plan written
   27 Nov : Our constitution written (course helper) : Merged with Ariel's : Mission 0.6 · Tech stack 0.5 · Roadmap 0.7
-  29 Nov : Build checklist (51 tasks, specs + evals) : Frontend built (8 pages) : Full flow tested in a browser
-  30 Nov : Backend (Mongo, Gemini) : Ground-truth run : Deploy + final tag
+  29 Nov : Build checklist (51 tasks, specs + evals) : Frontend built (8 pages) : Grading (rule + Gemini + demo grader) : MongoDB store : 32 tests + browser runs
+  30 Nov : Accounts + deploy : Ground-truth run : final tag
   1–3 Dec : Demo
 ```
 
@@ -63,16 +63,16 @@ flowchart LR
   R --> STORE
   D --> STORE
   CERT --> STORE
-  MONGO[("MongoDB Atlas<br/>task B3/D3")]
-  GEM["assessor.ts → Gemini<br/>task E1/E2"]
+  MONGO[("MongoDB<br/>db.ts · when MONGODB_URI set")]
+  GEM["assessor.ts → Gemini<br/>rubric.ts decides"]
   EVAL["npm run eval<br/>ground truth ×3 · task F"]
   VERCEL["Vercel deploy<br/>task B2"]
-  STORE -. "swap for" .-> MONGO
-  R -. "grading" .-> GEM
+  STORE -- "MONGODB_URI" --> MONGO
+  C -- "grade on submit" --> GEM
   GEM -. "scored against" .-> EVAL
   H -. "hosted on" .-> VERCEL
   classDef todo stroke-dasharray: 5 5,fill:#fff7ed,stroke:#f59e0b;
-  class MONGO,GEM,EVAL,VERCEL todo;
+  class EVAL,VERCEL todo;
 ```
 
 Solid boxes are built; dashed boxes are next.
@@ -119,18 +119,34 @@ Solid boxes are built; dashed boxes are next.
 2. **Form data wiped on error.** After a rejected upload, the student's name and email disappeared; after a reviewer error, **their feedback edits were lost**. React 19 resets forms after an action. Fix: errors return the typed values, and the form keeps them.
 3. **The reviewer buttons did not submit.** A button named `action` shadowed the form's `action` property. Fix: renamed it to `decision`.
 
+## Grading and database (29 Nov, branches `feat-grading`, `feat-mongo`)
+
+| File | What it does |
+|---|---|
+| `src/lib/rubric.ts` | `decide()`: pass needs every must-pass criterion at its minimum and the total at the pass mark; the model never decides. `validateScores()`: every criterion exactly once, integer, in range, with a reason |
+| `src/lib/assessor.ts` | Gemini REST call with a JSON schema, a prompt that treats files as untrusted data, a 25 s timeout. Errors, timeouts or invalid output become `unavailable`, never pass. A labelled **demo grader** (heuristic, not AI) when no key is set: dev only, or `DEMO_GRADER=1` |
+| `src/lib/db.ts` | MongoDB when `MONGODB_URI` is set (indexes created on connect, a failed connect retried); otherwise an in-memory stand-in with the same five operations |
+| `src/lib/store.ts` | Same functions as before, now on `db.ts`. The safety rules sit in the atomic update filters: only a pending review of a pass can change, certify only once for an approved pass, and re-grading never overwrites a reviewed record |
+| `src/app/api/health` | `{ ok, version, db, grader, promptVersion }` for checking the deploy |
+| `.env.example` | Every env var, with what happens when it is empty |
+
+**Checked:**
+- 32 Vitest tests (V-A1, V-A2, V-A3, V-B1, V-B2, V-B3, V-C1, V-C2, V-C3), run against both the memory store and a real local MongoDB.
+- A browser run on MongoDB:
+  - a fail path;
+  - a pass going to review, then approval with edited feedback, then certification;
+  - the attempt limit with an email variant.
+- After a server restart, the certificate and result pages still load from the database.
+
 ## Not real yet (disclose until fixed)
 
-- **Grading:** submissions stay on "Grading" until the assessor exists (tasks E1–E2).
-- **Data:** the in-memory store resets on restart, and on Vercel each server instance has its own copy. MongoDB replaces it (B3/D3).
+- **Gemini has not been called for real.** No key exists yet, so all runs used the demo grader. The first real call is task B4.
 - **Accuracy:** the certificate and how-it-works pages don't yet show the ground-truth accuracy (E5, G5).
-- **Hosting:** not deployed yet. Needs the Atlas, Vercel and Gemini accounts (A1, B2).
+- **Hosting:** not deployed. Needs the Atlas, Vercel and Gemini accounts (A1, B2).
 
 ## Next
 
-1. A1: create the Atlas, Vercel and Gemini accounts.
-2. B2: deploy.
-3. B3/D3: MongoDB repo with the same functions as `store.ts`.
-4. E1/E2: `rubric.ts` and the Gemini assessor, wired into `submitSolution` and `retryAssessment`.
-5. F: ground-truth samples, human labels, `npm run eval`.
+1. A1: create the Atlas, Vercel and Gemini accounts, and set the env vars from `.env.example` in Vercel.
+2. B2/B4: deploy; check that `/api/health` says `db: "up"` and `grader: "gemini:…"`; submit once to time a real call.
+3. F: ground-truth samples, human labels, `npm run eval`.
 6. H/J: security record, README links, backup recording, `final` tag.

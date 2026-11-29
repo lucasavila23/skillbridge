@@ -21,15 +21,15 @@ flowchart LR
   D --> STORE
   CERT --> STORE
 
-  MONGO[("MongoDB Atlas<br/>task B3/D3")]
-  GEM["assessor.ts → Gemini<br/>task E1/E2"]
+  MONGO[("MongoDB<br/>db.ts · when MONGODB_URI set")]
+  GEM["assessor.ts → Gemini<br/>rubric.ts decides"]
   EVAL["npm run eval<br/>ground truth ×3 · task F"]
   VERCEL["Vercel deploy<br/>task B2"]
 
-  STORE -. "swap for" .-> MONGO
-  R -. "grading" .-> GEM
+  STORE -- "MONGODB_URI" --> MONGO
+  C -- "grade on submit" --> GEM
   GEM -. "scored against" .-> EVAL
   H -. "hosted on" .-> VERCEL
 
   classDef todo stroke-dasharray: 5 5,fill:#fff7ed,stroke:#f59e0b;
-  class MONGO,GEM,EVAL,VERCEL todo;
+  class EVAL,VERCEL todo;

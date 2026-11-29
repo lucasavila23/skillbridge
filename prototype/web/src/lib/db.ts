@@ -1,0 +1,79 @@
+import { MongoClient } from "mongodb";
+import type { Submission } from "./types";
+
+export type Doc = Submission & { _id: string };
+type Filter = Record<string, unknown>;
+
+/** The five operations the store needs; MongoDB in production, a Map locally. */
+export type Coll = {
+  findOne(f: Filter): Promise<Doc | null>;
+  find(f: Filter): Promise<Doc[]>; // oldest first
+  countDocuments(f: Filter): Promise<number>;
+  insertOne(d: Doc): Promise<unknown>;
+  /** Filter and update are applied atomically: guards live in the filter. */
+  updateOne(f: Filter, u: { $set: Filter }): Promise<{ matchedCount: number }>;
+};
+
+const g = globalThis as unknown as { __mongo?: Promise<Coll>; __mem?: Map<string, Doc> };
+
+export function collection(seed: () => Doc[]): Promise<Coll> {
+  const uri = process.env.MONGODB_URI;
+  if (uri)
+    // A failed connect is not cached, so the next request retries instead of failing forever.
+    return (g.__mongo ??= connect(uri).catch((e) => {
+      g.__mongo = undefined;
+      throw e;
+    }));
+  return Promise.resolve(memory((g.__mem ??= new Map(seed().map((d) => [d._id, d])))));
+}
+
+async function connect(uri: string): Promise<Coll> {
+  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 8000 });
+  await client.connect();
+  const c = client.db(process.env.MONGODB_DB || "skillbridge").collection<Doc>("submissions");
+  await Promise.all([
+    c.createIndex({ resultToken: 1 }, { unique: true }),
+    c.createIndex({ "certificate.token": 1 }, { unique: true, sparse: true }),
+    c.createIndex({ email: 1, challengeId: 1 }),
+    c.createIndex({ "review.status": 1, createdAt: 1 }),
+  ]);
+  return {
+    findOne: (f) => c.findOne(f),
+    find: (f) => c.find(f).sort({ createdAt: 1 }).toArray(),
+    countDocuments: (f) => c.countDocuments(f),
+    insertOne: (d) => c.insertOne(d),
+    updateOne: (f, u) => c.updateOne(f, u),
+  } as Coll;
+}
+
+// ---- in-memory stand-in: equality on dotted paths plus {$exists}, enough for store.ts ----
+const get = (o: unknown, path: string) =>
+  path.split(".").reduce<unknown>((v, k) => (v == null ? undefined : (v as Filter)[k]), o);
+
+const matches = (d: Doc, f: Filter) =>
+  Object.entries(f).every(([k, want]) => {
+    const v = get(d, k);
+    if (want && typeof want === "object" && "$exists" in want) return (v !== undefined) === want.$exists;
+    return v === want;
+  });
+
+function memory(m: Map<string, Doc>): Coll {
+  const list = (f: Filter) => [...m.values()].filter((d) => matches(d, f)).sort((a, b) => +a.createdAt - +b.createdAt);
+  return {
+    findOne: async (f) => list(f)[0] ?? null,
+    find: async (f) => list(f),
+    countDocuments: async (f) => list(f).length,
+    insertOne: async (d) => m.set(d._id, d),
+    updateOne: async (f, u) => {
+      const d = list(f)[0];
+      if (!d) return { matchedCount: 0 };
+      for (const [k, v] of Object.entries(u.$set)) {
+        const keys = k.split(".");
+        const last = keys.pop()!;
+        const parent = keys.reduce<Filter>((o, key) => (o[key] ??= {}) as Filter, d as unknown as Filter);
+        parent[last] = v;
+      }
+      return { matchedCount: 1 };
+    },
+  };
+}

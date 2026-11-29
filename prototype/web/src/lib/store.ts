@@ -1,24 +1,20 @@
 import { randomBytes } from "node:crypto";
 import type { Score, Submission } from "./types";
 import { getChallenge } from "./challenges";
-
 import { PROMPT_VERSION } from "./assessor";
+import { collection, type Doc } from "./db";
+
 export const MAX_ATTEMPTS = 2;
 
-// ponytail: in-memory store so the frontend runs before MongoDB exists (tasks B3/D3).
-// Same function signatures as the Mongo repo will have; data resets on restart.
-const db = globalThis as unknown as { __submissions?: Map<string, Submission> };
-const subs = (db.__submissions ??= seed());
+// MongoDB when MONGODB_URI is set; otherwise an in-memory map with demo records (local only).
+const col = () => collection(seed);
 
 export const newToken = () => randomBytes(32).toString("base64url");
 
 export const normaliseEmail = (e: string) => e.trim().toLowerCase();
 
-const all = () => [...subs.values()];
-
 export async function countAttempts(email: string, challengeId: string) {
-  const e = normaliseEmail(email);
-  return all().filter((s) => s.email === e && s.challengeId === challengeId).length;
+  return (await col()).countDocuments({ email: normaliseEmail(email), challengeId });
 }
 
 export async function createSubmission(input: {
@@ -29,10 +25,13 @@ export async function createSubmission(input: {
 }): Promise<Submission> {
   const challenge = getChallenge(input.challengeId);
   if (!challenge) throw new Error("Unknown challenge");
+  // ponytail: count-then-insert can race on two simultaneous submits; fine for a pilot.
   const attempts = await countAttempts(input.email, input.challengeId);
   if (attempts >= MAX_ATTEMPTS) throw new Error("ATTEMPT_LIMIT");
-  const s: Submission = {
-    id: newToken().slice(0, 12),
+  const id = newToken().slice(0, 16);
+  const s: Doc = {
+    _id: id,
+    id,
     resultToken: newToken(),
     challengeId: challenge.id,
     challengeVersion: challenge.version,
@@ -43,76 +42,83 @@ export async function createSubmission(input: {
     createdAt: new Date(),
     assessment: { status: "pending", promptVersion: PROMPT_VERSION },
   };
-  subs.set(s.id, s);
+  await (await col()).insertOne(s);
   return s;
 }
 
 export async function getByResultToken(token: string) {
-  return all().find((s) => s.resultToken === token);
+  return (await (await col()).findOne({ resultToken: token })) ?? undefined;
 }
 
 export async function getById(id: string) {
-  return subs.get(id);
+  return (await (await col()).findOne({ _id: id })) ?? undefined;
 }
 
 export async function getByCertToken(token: string) {
-  return all().find((s) => s.certificate?.token === token);
+  return (await (await col()).findOne({ "certificate.token": token })) ?? undefined;
 }
 
 export async function listPendingReviews() {
-  return all()
-    .filter((s) => s.review?.status === "pending")
-    .sort((a, b) => +a.createdAt - +b.createdAt);
+  return (await col()).find({ "review.status": "pending" });
 }
 
-/** V-C3: only a pending review of an AI pass can change. */
+/** V-C3: only a pending review of an AI pass can change (guard is in the atomic filter). */
 export async function decideReview(
   id: string,
   d: { action: "approve" | "reject"; reviewerName: string; reason?: string; feedbackFinal: string },
 ) {
-  const s = subs.get(id);
-  if (!s || s.assessment.decision !== "pass" || s.review?.status !== "pending")
-    throw new Error("NOT_REVIEWABLE");
   if (d.action === "reject" && !d.reason?.trim()) throw new Error("REASON_REQUIRED");
-  s.review = {
+  const review = {
     status: d.action === "approve" ? "approved" : "rejected",
     reviewerName: d.reviewerName.trim(),
     reason: d.reason?.trim() || undefined,
     feedbackFinal: d.feedbackFinal.trim(),
     reviewedAt: new Date(),
   };
+  const r = await (await col()).updateOne(
+    { _id: id, "assessment.decision": "pass", "review.status": "pending" },
+    { $set: { review } },
+  );
+  if (r.matchedCount === 0) throw new Error("NOT_REVIEWABLE");
 }
 
 export const canChoose = (s: Submission) =>
   s.assessment.decision === "pass" && s.review?.status === "approved" && !s.certification;
 
-/** V-C1/V-C2: fake door, only once, only for an approved pass. */
+/** V-C1/V-C2: fake door, once, only for an approved pass; a double click matches nothing the second time. */
 export async function chooseCertification(token: string, choice: "certify" | "decline") {
-  const s = await getByResultToken(token);
-  if (!s || !canChoose(s)) throw new Error("NOT_ELIGIBLE");
-  s.certification = { choice, choseAt: new Date() };
-  if (choice === "certify") s.certificate = { token: newToken(), issuedAt: new Date() };
+  const set: Record<string, unknown> = { certification: { choice, choseAt: new Date() } };
+  if (choice === "certify") set.certificate = { token: newToken(), issuedAt: new Date() };
+  const r = await (await col()).updateOne(
+    {
+      resultToken: token,
+      "assessment.decision": "pass",
+      "review.status": "approved",
+      certification: { $exists: false },
+    },
+    { $set: set },
+  );
+  if (r.matchedCount === 0) throw new Error("NOT_ELIGIBLE");
 }
 
-/** Stores a grading result; an AI pass enters the review queue. */
+/** Stores a grading result; an AI pass enters the review queue. Never touches a reviewed record. */
 export async function saveAssessment(id: string, a: Submission["assessment"]) {
-  const s = subs.get(id);
-  if (!s) return;
-  s.assessment = a;
-  if (a.decision === "pass") s.review = { status: "pending" };
+  const set: Record<string, unknown> = { assessment: a };
+  if (a.decision === "pass") set.review = { status: "pending" };
+  await (await col()).updateOne({ _id: id, review: { $exists: false } }, { $set: set });
 }
 
 // ---- demo seed: one record per page state, only outside production ----
-function seed(): Map<string, Submission> {
-  const m = new Map<string, Submission>();
-  if (process.env.NODE_ENV === "production" && process.env.SEED_DEMO !== "1") return m;
+function seed(): Doc[] {
+  if (process.env.NODE_ENV === "production" && process.env.SEED_DEMO !== "1") return [];
 
   const scores = (vals: number[], ids: string[]): Score[] =>
     ids.map((id, i) => ({ criterionId: id, score: vals[i], reason: `Demo reason for ${id}.` }));
   const csvIds = ["correctness", "edge-cases", "code-quality", "explanation"];
   const feedback =
     "Demo feedback. Your parser handles quoted commas correctly and the duplicate-ID check is clear. The date check accepts 2024-02-30; validate the calendar date, not just the pattern.";
-  const base = (id: string, over: Partial<Submission>): Submission => ({
+  const base = (id: string, over: Partial<Submission>): Doc => ({
+    _id: id,
     id,
     resultToken: `demo-${id}`,
     challengeId: "csv-validator",
@@ -139,7 +145,7 @@ function seed(): Map<string, Submission> {
   });
   const reviewed = { reviewerName: "Demo Reviewer", feedbackFinal: feedback, reviewedAt: new Date() };
 
-  [
+  return [
     base("awaiting", { review: { status: "pending" } }),
     base("approved", { review: { status: "approved", ...reviewed } }),
     base("rejected", { review: { status: "rejected", ...reviewed, reason: "README does not explain the approach in the student's own words." } }),
@@ -155,6 +161,5 @@ function seed(): Map<string, Submission> {
       assessment: { status: "unavailable", promptVersion: PROMPT_VERSION, error: "Model timeout (demo)" },
     }),
     base("pending", { assessment: { status: "pending", promptVersion: PROMPT_VERSION } }),
-  ].forEach((s) => m.set(s.id, s));
-  return m;
+  ];
 }
