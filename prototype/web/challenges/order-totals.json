@@ -1,0 +1,53 @@
+{
+  "id": "order-totals",
+  "version": "1",
+  "title": "Calculate order totals for checkout",
+  "companyStyle": "An e-commerce platform's backend team",
+  "role": "Backend software intern",
+  "timeEstimate": "2–3 hours",
+  "summary": "Write the function behind our checkout total: line items, discount codes, VAT and rounding, with tests.",
+  "brief": [
+    "Our checkout sends an order as JSON: a list of items (sku, unitPriceCents, quantity) and an optional discountCode. Write a function, in Python or JavaScript/TypeScript, that returns subtotal, discount, VAT and total, all in integer cents.",
+    "Rules: SAVE10 takes 10% off the subtotal; FLAT5 takes 500 cents off but never below zero; unknown codes are rejected with an error. VAT is 21% of the discounted subtotal, rounded half up to the cent.",
+    "Reject invalid orders with a clear error: an empty item list, a quantity of zero or below, or a negative price. Include tests that show the rules work."
+  ],
+  "deliverables": [
+    "Your function and its tests",
+    "README.md: how to run the tests, your approach, and one decision you made and why"
+  ],
+  "rubric": [
+    {
+      "id": "correctness",
+      "title": "Totals are right",
+      "description": "Subtotal, both discount codes, VAT and rounding produce the correct integer-cent results.",
+      "maxScore": 4,
+      "minScore": 3,
+      "mustPass": true
+    },
+    {
+      "id": "validation",
+      "title": "Rejects bad orders",
+      "description": "Empty orders, non-positive quantities, negative prices and unknown codes fail with clear errors.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "tests",
+      "title": "Tests prove the rules",
+      "description": "Tests cover each discount code, rounding and at least two invalid orders, and they run.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "explanation",
+      "title": "Explains the work",
+      "description": "The README says how to run the tests, describes the approach and justifies one decision in the student's own words.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": true
+    }
+  ],
+  "passMark": 11
+}
