@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { assess, demoCall, geminiCall, PROMPT_VERSION } from "../src/lib/assessor";
 import { getChallenge } from "../src/lib/challenges";
 import { REPEATS, scoreRun, type ItemResult, type Trial } from "../src/lib/eval-score";
+import { checkSubmission } from "../src/lib/submission-rules";
 
 type Label = {
   id: string;
@@ -47,7 +48,11 @@ async function main() {
     const c = getChallenge(l.challengeId);
     if (!c) throw new Error(`${l.id}: unknown challenge ${l.challengeId}`);
     const dir = join(root, "ground-truth", l.challengeId, l.id);
-    const files = readdirSync(dir).map((name) => ({ name, content: readFileSync(join(dir, name), "utf8") }));
+    const names = readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name);
+    // Same upload rules as the app, so every sample is something a student could actually submit.
+    const rule = checkSubmission("Eval", "eval@example.test", names.map((name) => ({ name, bytes: readFileSync(join(dir, name)) })));
+    if (!rule.ok) throw new Error(`${l.id}: the app would refuse this upload: ${rule.error}`);
+    const files = names.map((name) => ({ name, content: readFileSync(join(dir, name), "utf8") }));
     const trials: Trial[] = [];
     const criteria: unknown[] = [];
     for (let i = 0; i < REPEATS; i++) {

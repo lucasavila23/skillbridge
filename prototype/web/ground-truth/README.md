@@ -12,6 +12,15 @@ For each challenge, cover:
 
 **The AI may draft sample code. It must never write, confirm or change the labels.**
 
+## The 20 samples (drafted 29 Nov, unlabelled)
+
+`csv-validator/csv-s01` … `csv-s10` and `order-totals/ord-s01` … `ord-s10`. Claude drafted them to cover the mix above.
+- The names are neutral and the order is shuffled.
+- **No intended label is written down anywhere.** Each of you judges every sample against the rubric yourself.
+- If a sample doesn't fit the mix you need, edit it, swap it out or write your own. Then label it.
+- Before the first scored run, commit any changes together with `labels.json`.
+- `npm run eval` checks every sample against the app's upload rules. A sample a student couldn't submit stops the run.
+
 ## Labelling, before any scored run
 
 1. Teammate A writes one entry per sample in `labels.json`, and commits it **before** the first `npm run eval` commit:
