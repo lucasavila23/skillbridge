@@ -3,6 +3,7 @@ import { getByCertToken } from "@/lib/store";
 import { getChallenge } from "@/lib/challenges";
 import { Badge, Card, ExampleLabel, RubricTable } from "@/components/ui";
 import { CopyLink } from "@/components/forms";
+import { accuracy } from "@/lib/accuracy";
 
 const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
@@ -42,7 +43,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ to
           Graded by AI against the published rubric; pass/fail is computed by fixed rules from those scores, not by the AI.
           Approved by <span className="font-medium text-slate-900">{s.review.reviewerName}</span>, a SkillBridge team reviewer.
         </p>
-        {/* Task G5: add "assessor agrees with human labels on X/20 samples" from the newest eval run. */}
+        <p>{accuracy()?.text ?? "Grader accuracy check against human-labelled submissions: not yet run."}</p>
         <p>Certificate issued {date(s.certificate.issuedAt)} · challenge version {s.challengeVersion}</p>
       </Card>
     </div>

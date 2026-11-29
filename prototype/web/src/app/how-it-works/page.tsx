@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui";
+import { accuracy } from "@/lib/accuracy";
 
 const steps = [
   ["Pick a challenge", "Each challenge publishes its brief, rubric and passing requirements before you start."],
@@ -27,9 +28,11 @@ export default function HowItWorks() {
         ))}
       </ol>
       <Card className="text-sm text-slate-600">
-        {/* Task E5: replace with the newest scored run from evals/runs/. */}
         <h2 className="font-semibold text-slate-900">How accurate is the grader?</h2>
-        <p>We check the AI against a set of submissions labelled by people before every release. Results are published here once the first scored run is complete.</p>
+        <p>
+          Before release, we run the grader three times on each submission in a set our team labelled by hand,
+          including one that tries to trick it. {accuracy()?.text ?? "The first scored run has not been completed yet."}
+        </p>
       </Card>
     </div>
   );
