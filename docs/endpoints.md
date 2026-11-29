@@ -28,7 +28,7 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 | ✅ | `submitSolution` | challenge page | challengeId, name, email, files | none (pilot) | Upload rules (README, ≤5 code files, ≤100 KB, allowed types, UTF-8, no NUL bytes); max 2 attempts per normalised email; grade on submit; redirect to `/r/[token]` | V-A1–A3, V-B1–B3 | 23 + 9 unit tests, browser |
 | ✅ | `retryAssessment` | result page | token | the token | Only when status is `unavailable`; never uses up an attempt | V-B3 | browser |
 | ✅ | `chooseCertification` | result page | token, choice | the token | Only for an AI pass **approved** by a reviewer; once only, enforced in the atomic DB update, so a double click can't issue two certificates | V-C1, V-C2 | unit tests (memory + MongoDB), browser |
-| ⚠️ | `reviewerLogin` | login page | password | | Timing-safe compare; httpOnly, sameSite=strict, 8 h cookie (secure in production); fails closed if the env vars are missing in production. **Gap: no brute-force slowdown** | security | browser |
+| ✅ | `reviewerLogin` | login page | password | | Timing-safe compare; httpOnly, sameSite=strict, 8 h cookie (secure in production); fails closed if the env vars are missing in production; 1.5 s delay on a wrong password | security | browser |
 | ✅ | `reviewerLogout` | reviewer pages | none | reviewer | Clears the cookie | | browser |
 | ✅ | `reviewerDecision` | review page | id, decision, reviewerName, feedbackFinal, reason | reviewer | Only a pending review of an AI pass; reject needs a reason; atomic | V-C3 | unit tests, browser |
 
@@ -49,9 +49,9 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 
 | Status | Item | Why |
 |---|---|---|
-| ⬜ | Security headers: `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options` | Result links carry a secret token; without a referrer policy it can leak to any outside site a student clicks |
-| ⬜ | `noindex` on the certificate page | A certificate should be public by link, not found through search engines |
-| ⬜ | Slow down wrong reviewer passwords | The reviewer password is the only thing protecting the queue |
+| ✅ | Security headers: `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (checked with curl) | Result links carry a secret token; without a referrer policy it can leak to any outside site a student clicks |
+| ✅ | `noindex` on the certificate page (checked) | A certificate should be public by link, not found through search engines |
+| ✅ | Slow down wrong reviewer passwords (1.5 s per try) | The reviewer password is the only thing protecting the queue |
 | ⬜ | Deploy (B2), set the env vars, first real Gemini call (B4) | Needs the Atlas, Vercel and Gemini accounts |
 
 ## 6. Phase 2: deliberately not built
