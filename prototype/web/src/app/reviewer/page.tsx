@@ -14,9 +14,12 @@ export default async function ReviewQueue() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Review queue</h1>
-        <form action={reviewerLogout}>
-          <button className={buttonGhost}>Sign out</button>
-        </form>
+        <div className="flex gap-3">
+          <Link href="/reviewer/metrics" className={buttonGhost}>Metrics</Link>
+          <form action={reviewerLogout}>
+            <button className={buttonGhost}>Sign out</button>
+          </form>
+        </div>
       </div>
       {queue.length === 0 ? (
         <Card className="text-slate-600">No passes are waiting for review.</Card>

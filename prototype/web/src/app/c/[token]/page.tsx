@@ -2,11 +2,13 @@ import { notFound } from "next/navigation";
 import { getByCertToken } from "@/lib/store";
 import { getChallenge } from "@/lib/challenges";
 import { Badge, Card, ExampleLabel, RubricTable } from "@/components/ui";
+import { CopyLink } from "@/components/forms";
 
 const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 export default async function CertificatePage({ params }: { params: Promise<{ token: string }> }) {
-  const s = await getByCertToken((await params).token);
+  const { token } = await params;
+  const s = await getByCertToken(token);
   const c = s && getChallenge(s.challengeId);
   if (!s?.certificate || !c || !s.review) notFound();
 
@@ -19,6 +21,9 @@ export default async function CertificatePage({ params }: { params: Promise<{ to
           passed <span className="font-medium">{c.title}</span> ({c.role}) on {date(s.certificate.issuedAt)}.
         </p>
         <ExampleLabel />
+        <div>
+          <CopyLink path={`/c/${token}`} label="Copy link to share" />
+        </div>
       </Card>
 
       <Card className="space-y-3">

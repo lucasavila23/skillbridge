@@ -95,3 +95,20 @@ export function ReviewForm({ id, feedbackDraft }: { id: string; feedbackDraft: s
     </form>
   );
 }
+
+export function CopyLink({ path, label = "Copy link" }: { path: string; label?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className={buttonGhost}
+      onClick={async () => {
+        await navigator.clipboard.writeText(new URL(path, location.origin).href);
+        setDone(true);
+        setTimeout(() => setDone(false), 2000);
+      }}
+    >
+      {done ? "Copied" : label}
+    </button>
+  );
+}

@@ -4,6 +4,7 @@ import { getByResultToken, canChoose } from "@/lib/store";
 import { getChallenge } from "@/lib/challenges";
 import { chooseCertification, retryAssessment } from "@/app/actions";
 import { Badge, Card, RubricTable, button, buttonGhost } from "@/components/ui";
+import { CopyLink } from "@/components/forms";
 
 export const metadata = { robots: { index: false } };
 
@@ -20,9 +21,10 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <p className="text-sm text-slate-500">
-          Private result · keep this link, it is the only way back to your result.
-        </p>
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
+          <span>Private result: save this link, it is the only way back to your result.</span>
+          <CopyLink path={`/r/${token}`} label="Copy my result link" />
+        </div>
         <h1 className="text-2xl font-semibold tracking-tight">{c.title}</h1>
         <p className="text-sm text-slate-600">Attempt {s.attempt} of 2 · submitted by {s.name}</p>
       </div>
@@ -105,9 +107,10 @@ function ReviewAndCertify({ token, s }: { token: string; s: NonNullable<Awaited<
       <Card className="space-y-3">
         <Badge tone="green">Certified</Badge>
         <p className="text-slate-700">Your certificate is ready. Share this link with recruiters:</p>
-        <Link href={`/c/${s.certificate.token}`} className="block break-all font-mono text-sm text-indigo-700 underline">
-          /c/{s.certificate.token}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/c/${s.certificate.token}`} className={button}>Open certificate</Link>
+          <CopyLink path={`/c/${s.certificate.token}`} label="Copy certificate link" />
+        </div>
       </Card>
     );
   if (s.certification?.choice === "decline")

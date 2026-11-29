@@ -101,6 +101,22 @@ export async function chooseCertification(token: string, choice: "certify" | "de
   if (r.matchedCount === 0) throw new Error("NOT_ELIGIBLE");
 }
 
+/** Funnel for roadmap validation 3: share of approved passes that click "Certify for €15". */
+export async function funnel() {
+  const c = await col();
+  const n = (f: Record<string, unknown>) => c.countDocuments(f);
+  const [submitted, graded, passed, approved, rejected, certified, declined] = await Promise.all([
+    n({}),
+    n({ "assessment.status": "done" }),
+    n({ "assessment.decision": "pass" }),
+    n({ "review.status": "approved" }),
+    n({ "review.status": "rejected" }),
+    n({ "certification.choice": "certify" }),
+    n({ "certification.choice": "decline" }),
+  ]);
+  return { submitted, graded, passed, approved, rejected, certified, declined };
+}
+
 /** Stores a grading result; an AI pass enters the review queue. Never touches a reviewed record. */
 export async function saveAssessment(id: string, a: Submission["assessment"]) {
   const set: Record<string, unknown> = { assessment: a };
