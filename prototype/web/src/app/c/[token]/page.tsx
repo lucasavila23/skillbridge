@@ -1,0 +1,45 @@
+import { notFound } from "next/navigation";
+import { getByCertToken } from "@/lib/store";
+import { getChallenge } from "@/lib/challenges";
+import { Badge, Card, ExampleLabel, RubricTable } from "@/components/ui";
+
+const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+export default async function CertificatePage({ params }: { params: Promise<{ token: string }> }) {
+  const s = await getByCertToken((await params).token);
+  const c = s && getChallenge(s.challengeId);
+  if (!s?.certificate || !c || !s.review) notFound();
+
+  return (
+    <div className="space-y-6">
+      <Card className="space-y-3 border-indigo-200">
+        <Badge tone="indigo">SkillBridge certificate</Badge>
+        <h1 className="text-3xl font-semibold tracking-tight">{s.name}</h1>
+        <p className="text-slate-700">
+          passed <span className="font-medium">{c.title}</span> ({c.role}) on {date(s.certificate.issuedAt)}.
+        </p>
+        <ExampleLabel />
+      </Card>
+
+      <Card className="space-y-3">
+        <h2 className="font-semibold">Rubric breakdown</h2>
+        <RubricTable challenge={c} scores={s.assessment.scores} />
+      </Card>
+
+      <Card className="space-y-2">
+        <h2 className="font-semibold">Feedback</h2>
+        <p className="whitespace-pre-line text-slate-700">{s.review.feedbackFinal}</p>
+      </Card>
+
+      <Card className="space-y-2 text-sm text-slate-600">
+        <h2 className="font-semibold text-slate-900">How this was assessed</h2>
+        <p>
+          Graded by AI against the published rubric; pass/fail is computed by fixed rules from those scores, not by the AI.
+          Approved by <span className="font-medium text-slate-900">{s.review.reviewerName}</span>, a SkillBridge team reviewer.
+        </p>
+        {/* Task G5: add "assessor agrees with human labels on X/20 samples" from the newest eval run. */}
+        <p>Certificate issued {date(s.certificate.issuedAt)} · challenge version {s.challengeVersion}</p>
+      </Card>
+    </div>
+  );
+}
