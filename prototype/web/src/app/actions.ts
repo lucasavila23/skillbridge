@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { checkSubmission } from "@/lib/submission-rules";
 import * as store from "@/lib/store";
+import { assess } from "@/lib/assessor";
+import { getChallenge } from "@/lib/challenges";
 import { COOKIE, passwordMatches, requireReviewer, sessionValue } from "@/lib/reviewer-auth";
 
 export type FormState = {
@@ -32,7 +34,7 @@ export async function submitSolution(_: FormState, form: FormData): Promise<Form
   try {
     const s = await store.createSubmission({ challengeId, name, email, files: checked.files });
     token = s.resultToken;
-    // Task E2: run the assessor here and store the result with store.saveAssessment().
+    await store.saveAssessment(s.id, await assess(getChallenge(challengeId)!, s.files));
   } catch (e) {
     if (e instanceof Error && e.message === "ATTEMPT_LIMIT")
       return { error: "You have used both attempts for this challenge.", name, email };
@@ -44,10 +46,9 @@ export async function submitSolution(_: FormState, form: FormData): Promise<Form
 export async function retryAssessment(form: FormData) {
   const token = String(form.get("token"));
   const s = await store.getByResultToken(token);
-  if (s?.assessment.status === "unavailable") {
-    // Task E2: re-run the assessor; a retry never uses up an attempt.
-    await store.saveAssessment(s.id, { status: "pending", promptVersion: store.PROMPT_VERSION });
-  }
+  const c = s && getChallenge(s.challengeId);
+  // A retry re-grades the same files and never uses up an attempt.
+  if (s && c && s.assessment.status === "unavailable") await store.saveAssessment(s.id, await assess(c, s.files));
   revalidatePath(`/r/${token}`);
 }
 

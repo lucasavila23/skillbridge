@@ -7,6 +7,9 @@ import { Badge, Card, RubricTable, button, buttonGhost } from "@/components/ui";
 
 export const metadata = { robots: { index: false } };
 
+// Grading runs inside this page's server action; give the model call room on Vercel.
+export const maxDuration = 60;
+
 export default async function ResultPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const s = await getByResultToken(token);
@@ -51,6 +54,11 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
               {a.decision === "pass" ? <Badge tone="green">Pass</Badge> : <Badge tone="red">Not passed</Badge>}
               <span className="text-sm text-slate-500">Graded by AI against the published rubric</span>
             </div>
+            {a.provider === "demo" && (
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                Demo grader: no AI key is set, so these scores come from a simple heuristic, not an AI assessment.
+              </p>
+            )}
             <RubricTable challenge={c} scores={a.scores} />
             {a.feedbackDraft && (
               <div className="rounded-lg bg-slate-50 p-4 text-sm text-slate-700">

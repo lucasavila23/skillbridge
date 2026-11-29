@@ -3,6 +3,9 @@ import { getChallenge } from "@/lib/challenges";
 import { Card, ExampleLabel, RubricTable } from "@/components/ui";
 import { SubmitForm } from "@/components/forms";
 
+// Grading runs inside this page's server action; give the model call room on Vercel.
+export const maxDuration = 60;
+
 export default async function ChallengePage({ params }: { params: Promise<{ id: string }> }) {
   const c = getChallenge((await params).id);
   if (!c) notFound();

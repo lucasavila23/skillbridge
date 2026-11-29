@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Score, Submission } from "./types";
 import { getChallenge } from "./challenges";
 
-export const PROMPT_VERSION = "assessor-v1";
+import { PROMPT_VERSION } from "./assessor";
 export const MAX_ATTEMPTS = 2;
 
 // ponytail: in-memory store so the frontend runs before MongoDB exists (tasks B3/D3).
@@ -94,7 +94,7 @@ export async function chooseCertification(token: string, choice: "certify" | "de
   if (choice === "certify") s.certificate = { token: newToken(), issuedAt: new Date() };
 }
 
-/** Called by the assessor once it exists (task E2). */
+/** Stores a grading result; an AI pass enters the review queue. */
 export async function saveAssessment(id: string, a: Submission["assessment"]) {
   const s = subs.get(id);
   if (!s) return;
