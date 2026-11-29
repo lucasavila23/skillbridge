@@ -1,0 +1,35 @@
+%% SkillBridge Phase 1: what is built (solid) and what comes next (dashed). Updated 2026-11-29.
+flowchart LR
+  subgraph Student
+    H["/ challenge list"] --> C["/challenges/[id]<br/>brief · rubric · submit form"]
+    C -- "submitSolution()<br/>upload rules (V-A2)" --> R["/r/[token]<br/>private result"]
+    R -- "chooseCertification()<br/>fake door €15 (V-C1, V-C2)" --> CERT["/c/[certToken]<br/>public certificate"]
+  end
+
+  subgraph Reviewer
+    L["/reviewer/login<br/>password + signed cookie (V-C4)"] --> Q["/reviewer<br/>queue of passes"]
+    Q --> D["/reviewer/[id]<br/>files · AI scores · edit feedback"]
+    D -- "reviewerDecision()<br/>approve / reject (V-C3)" --> Q
+  end
+
+  Recruiter --> CERT
+  HIW["/how-it-works"]
+
+  STORE[("store.ts<br/>in-memory + demo seed")]
+  C --> STORE
+  R --> STORE
+  D --> STORE
+  CERT --> STORE
+
+  MONGO[("MongoDB Atlas<br/>task B3/D3")]
+  GEM["assessor.ts → Gemini<br/>task E1/E2"]
+  EVAL["npm run eval<br/>ground truth ×3 · task F"]
+  VERCEL["Vercel deploy<br/>task B2"]
+
+  STORE -. "swap for" .-> MONGO
+  R -. "grading" .-> GEM
+  GEM -. "scored against" .-> EVAL
+  H -. "hosted on" .-> VERCEL
+
+  classDef todo stroke-dasharray: 5 5,fill:#fff7ed,stroke:#f59e0b;
+  class MONGO,GEM,EVAL,VERCEL todo;
