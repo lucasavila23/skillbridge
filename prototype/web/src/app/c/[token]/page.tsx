@@ -5,6 +5,9 @@ import { Badge, Card, ExampleLabel, RubricTable } from "@/components/ui";
 import { CopyLink } from "@/components/forms";
 import { accuracy } from "@/lib/accuracy";
 
+// Public by link, not by search.
+export const metadata = { robots: { index: false } };
+
 const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 export default async function CertificatePage({ params }: { params: Promise<{ token: string }> }) {

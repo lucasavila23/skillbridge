@@ -64,7 +64,11 @@ export async function chooseCertification(form: FormData) {
 }
 
 export async function reviewerLogin(_: FormState, form: FormData): Promise<FormState> {
-  if (!passwordMatches(String(form.get("password") ?? ""))) return { error: "Wrong password." };
+  if (!passwordMatches(String(form.get("password") ?? ""))) {
+    // ponytail: per-request delay only slows serial guessing; add a per-IP counter in the DB if the pilot is attacked.
+    await new Promise((r) => setTimeout(r, 1500));
+    return { error: "Wrong password." };
+  }
   (await cookies()).set(COOKIE, sessionValue(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
