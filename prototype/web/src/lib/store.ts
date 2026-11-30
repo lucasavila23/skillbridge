@@ -66,6 +66,11 @@ export async function listByEmail(email: string) {
   return (await (await col()).find({ email: normaliseEmail(email) })).reverse();
 }
 
+/** Every submission, newest first (admin view). */
+export async function listAll() {
+  return (await (await col()).find({})).reverse();
+}
+
 export async function listPendingReviews() {
   return (await col()).find({ "review.status": "pending" });
 }

@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 // Cache Components left off: every page that matters reads per-request data.
 const nextConfig: NextConfig = {
+  // Admin pages read the ground-truth samples and scored runs from disk at request time.
+  outputFileTracingIncludes: { "/admin/**": ["./ground-truth/**/*", "./evals/runs/*.json"] },
   // Result URLs carry a secret token: never send it to other sites in the Referer header.
   async headers() {
     return [
