@@ -3,11 +3,12 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { checkSubmission } from "@/lib/submission-rules";
+import { checkSubmission, EMAIL } from "@/lib/submission-rules";
 import * as store from "@/lib/store";
 import { assess } from "@/lib/assessor";
 import { getChallenge } from "@/lib/challenges";
 import { COOKIE, passwordMatches, requireReviewer, sessionValue } from "@/lib/reviewer-auth";
+import { getStudent, safeNext, signStudent, STUDENT_COOKIE } from "@/lib/student-auth";
 
 export type FormState = {
   error?: string;
@@ -19,16 +20,18 @@ export type FormState = {
 };
 
 export async function submitSolution(_: FormState, form: FormData): Promise<FormState> {
+  const student = await getStudent();
+  if (!student) return { error: "Sign in to submit your solution." };
+  // Name and email come only from the session; form fields are ignored.
+  const { name, email } = student;
   const challengeId = String(form.get("challengeId") ?? "");
-  const name = String(form.get("name") ?? "");
-  const email = String(form.get("email") ?? "");
   const uploads = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
   const raw = await Promise.all(
     uploads.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })),
   );
 
   const checked = checkSubmission(name, email, raw);
-  if (!checked.ok) return { error: checked.error, name, email };
+  if (!checked.ok) return { error: checked.error };
 
   let token: string;
   try {
@@ -37,10 +40,38 @@ export async function submitSolution(_: FormState, form: FormData): Promise<Form
     await store.saveAssessment(s.id, await assess(getChallenge(challengeId)!, s.files));
   } catch (e) {
     if (e instanceof Error && e.message === "ATTEMPT_LIMIT")
-      return { error: "You have used both attempts for this challenge.", name, email };
-    return { error: "Could not save your submission. Try again.", name, email };
+      return { error: "You have used both attempts for this challenge." };
+    return { error: "Could not save your submission. Try again." };
   }
   redirect(`/r/${token}`);
+}
+
+export async function studentLogin(_: FormState, form: FormData): Promise<FormState> {
+  const name = String(form.get("name") ?? "").trim();
+  const email = store.normaliseEmail(String(form.get("email") ?? ""));
+  if (!name) return { error: "Enter your name.", name, email };
+  if (!EMAIL.test(email)) return { error: "Enter a valid email.", name, email };
+  // Keeps the cookie well under the browser's 4 KB limit.
+  if (name.length > 100 || email.length > 254) return { error: "Name or email is too long.", name, email };
+  let value: string;
+  try {
+    value = signStudent({ name, email });
+  } catch {
+    return { error: "Sign-in is not configured on this server.", name, email };
+  }
+  (await cookies()).set(STUDENT_COOKIE, value, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 30 * 24 * 60 * 60,
+  });
+  redirect(safeNext(form.get("next")));
+}
+
+export async function studentLogout() {
+  (await cookies()).delete(STUDENT_COOKIE);
+  redirect("/");
 }
 
 export async function retryAssessment(form: FormData) {
