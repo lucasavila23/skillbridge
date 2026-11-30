@@ -27,6 +27,18 @@ export default function HowItWorks() {
           </li>
         ))}
       </ol>
+      <Card className="space-y-2 text-sm text-slate-600">
+        <h2 className="font-semibold text-slate-900">Live sessions</h2>
+        <p>
+          A challenge is taken in one sitting of up to 90 minutes, in an editor in your browser, with an AI helper
+          that gives hints but not answers.
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Your camera must stay on, but nothing is recorded or uploaded. We only note when it turns off and on.</li>
+          <li>We log when you leave the tab and for how long, each paste (which file, how many characters and lines), how much you type, when you run code, your chat with the helper, and a copy of your files at most once a minute.</li>
+          <li>The reviewer sees these alongside your work, as context. They never fail a submission automatically.</li>
+        </ul>
+      </Card>
       <Card className="text-sm text-slate-600">
         <h2 className="font-semibold text-slate-900">How accurate is the grader?</h2>
         <p>
