@@ -33,7 +33,10 @@ export function HelperPanel({ sessionId, initialChat, getFiles, disabled }: Help
   const left = MAX_QUESTIONS - chat.filter((m) => m.role === "user").length;
   const off = disabled || busy || left <= 0;
 
-  useEffect(() => endRef.current?.scrollIntoView({ block: "end" }), [chat.length, busy]);
+  // Braces matter: new Chrome returns a Promise from scrollIntoView, and React would call it as the cleanup.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [chat.length, busy]);
 
   async function ask(q: string) {
     const question = q.trim();
