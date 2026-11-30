@@ -61,7 +61,7 @@ Rejection reasons below are Rationale (engineering assessment) unless a row says
 - **Client components**: the live workspace, Pyodide runs, camera check, autosave timer, and the stale-deploy reloads in `error.tsx` and in the live submit ([ADR 0009](0009-deployment-skew-stale-server-actions.md)).
 - **The upload attempt guard** in `submitSolution` (an open live session counts as an attempt, fixed 2026-11-30) has no unit test; the store-level limit it sits in front of does (`store.test.ts`).
 - **Accessibility and visual regressions.**
-- **CI is new and has not run yet.** `.github/workflows/ci.yml` (added 2026-11-30) runs `tsc --noEmit`, ESLint, Vitest and `next build` on every push to `main` and every PR, without `MONGODB_URI` or `GEMINI_API_KEY`. Its first run will be the next push. Before it, the suite ran only when a person or agent ran it before merging.
+- **CI is new; its first run passed on PR #40 (2026-11-30, 43 s).** `.github/workflows/ci.yml` (added 2026-11-30) runs `tsc --noEmit`, ESLint, Vitest and `next build` on every push to `main` and every PR, without `MONGODB_URI` or `GEMINI_API_KEY`. Its first run will be the next push. Before it, the suite ran only when a person or agent ran it before merging.
 
 ## Implementation
 

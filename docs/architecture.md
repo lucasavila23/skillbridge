@@ -518,7 +518,7 @@ Approach ([ADR 0007](adr/0007-typescript-strict-and-vitest.md)):
 - **The model is never called in unit tests.** `assess` takes the model call as a parameter, so tests inject replies (valid, malformed, throwing).
 - **Model accuracy is measured separately**, not by unit tests: `npm run eval` runs the real `assess()` three times on each human-labelled ground-truth sample and scores it with `eval-score.ts` ([ADR 0013](adr/0013-ground-truth-evaluation.md)). Only a real run (not `--demo`) writes `evals/latest.json`, which feeds the public accuracy sentence.
 - **UI and end-to-end flows are checked in the browser**, recorded per route in [endpoints.md](endpoints.md). There is no committed component or end-to-end suite.
-- **CI:** `.github/workflows/ci.yml` (added 2026-11-30) runs `tsc --noEmit`, ESLint, Vitest and `next build` on every push to `main` and every PR. It has not run yet; the first run is the next push. Before it, tests ran locally before merging.
+- **CI:** `.github/workflows/ci.yml` (added 2026-11-30) runs `tsc --noEmit`, ESLint, Vitest and `next build` on every push to `main` and every PR. Its first run passed on PR #40 (2026-11-30, 43 s). Before it, tests ran locally before merging.
 
 ## 11. Known limits
 
