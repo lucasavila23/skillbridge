@@ -14,7 +14,7 @@ cp -n .env.example .env.local
 
 Open `.env.local` in a text editor and paste your own key after `GEMINI_API_KEY=`. Git ignores this file. The default model is `gemini-3.5-flash-lite`. [Get a Gemini key](https://aistudio.google.com/api-keys).
 
-Run `npm run dev` and open the local URL printed in the terminal. Select **Calculate order totals for checkout**, enter a test name and email, and select `README.md`, `checkout.py` and `test_checkout.py` together from the [sample submission](examples/order-totals/README.md). Click **Submit for grading**. The result page shows four rubric scores and **Feedback (AI draft)**. A passing submission then goes to a reviewer.
+Run `npm run dev` and open the local URL printed in the terminal. Select **Calculate order totals for checkout**, click **Continue with Google** (a placeholder: any test name and email), and select `README.md`, `checkout.py` and `test_checkout.py` together from the [sample submission](examples/order-totals/README.md). Click **Submit for grading**. The result page shows four rubric scores and **Feedback (AI draft)**. A passing submission then goes to a reviewer.
 
 `/api/health` shows the configured grader. With an empty key, local development uses the labelled demo grader. Local submissions use memory by default and reset on server restart. The local reviewer password is `dev-reviewer`.
 
@@ -36,7 +36,7 @@ Run `npm run dev` and open the local URL printed in the terminal. Select **Calcu
 ### Verify one live grade
 
 1. On the new preview URL, open `/api/health`. Expect `"db":"up"` and `"grader":"gemini:gemini-3.5-flash-lite"`. This checks the database connection and grader configuration without calling Gemini. If the grader is `none`, check the key’s Preview and branch scope and redeploy. If the database is `memory` or `down`, check the Atlas variable, database permissions and connectivity.
-2. Open `/challenges/order-totals` on that same preview. Enter a test name and email and upload all three files from [examples/order-totals](examples/order-totals) together. Click **Submit for grading** once. This uses the team’s Gemini credits. Four rubric scores and **Feedback (AI draft)** confirm a live grade. Open `/reviewer/login` with the preview reviewer password to review a passing submission.
+2. Open `/challenges/order-totals` on that same preview. Sign in with **Continue with Google** (placeholder: any test name and email) and upload all three files from [examples/order-totals](examples/order-totals) together. Click **Submit for grading** once. This uses the team’s Gemini credits. Four rubric scores and **Feedback (AI draft)** confirm a live grade. Open `/reviewer/login` with the preview reviewer password to review a passing submission.
 3. From the deployment, choose **Share → Anyone with the link** and copy the share link. Open it in a private browser window to verify teammate access. Share the challenge with testers and keep individual result links private. [Sharing a preview](https://vercel.com/docs/deployments/sharing-deployments).
 
 Before sharing the Gemini-backed app with students in Madrid, use a Google Cloud project with active billing as required for API clients made available to users in the EEA. [Gemini API terms](https://aistudio.google.com/docs/terms#use-restrictions).
