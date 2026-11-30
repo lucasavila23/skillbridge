@@ -13,7 +13,7 @@ import { users } from "@/lib/db";
 import { DUMMY_HASH, hashPassword, PASSWORD_RULE, passwordOk, verifyPassword } from "@/lib/passwords";
 import { newToken } from "@/lib/store";
 import { cleanProfile } from "@/lib/profile";
-import { finish, loadOwned, save as saveSession, startOrResume } from "@/lib/session";
+import { attemptsUsed, finish, loadOwned, save as saveSession, startOrResume } from "@/lib/session";
 
 export type FormState = {
   error?: string;
@@ -37,6 +37,9 @@ export async function submitSolution(_: FormState, form: FormData): Promise<Form
 
   const checked = checkSubmission(name, email, raw);
   if (!checked.ok) return { error: checked.error };
+  // An open live session already holds an attempt; uploading too would let its auto-submit exceed the limit.
+  if ((await attemptsUsed(email, challengeId)) >= store.MAX_ATTEMPTS)
+    return { error: "You have used both attempts for this challenge (an open live session counts as one)." };
 
   let token: string;
   try {

@@ -34,7 +34,7 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 
 | Status | Action | Called from | Input | Auth | Rules enforced on the server | V-case | Checked by |
 |---|---|---|---|---|---|---|---|
-| ✅ | `submitSolution` | challenge page | challengeId, files (name and email come from the session) | signed-in student | Upload rules (README, ≤5 code files, ≤100 KB, allowed types, UTF-8, no NUL bytes); max 2 attempts per normalised email; grade on submit; redirect to `/r/[token]` | V-A1–A3, V-B1–B3 | 23 + 9 unit tests, browser |
+| ✅ | `submitSolution` | challenge page | challengeId, files (name and email come from the session) | signed-in student | Upload rules (README, ≤5 code files, ≤100 KB, allowed types, UTF-8, no NUL bytes); max 2 attempts per normalised email, an open live session counting as one (guard added 2026-11-30, no unit test); grade on submit; redirect to `/r/[token]` | V-A1–A3, V-B1–B3 | 23 + 9 unit tests, browser |
 | ✅ | `retryAssessment` | result page | token | the token | Only when status is `unavailable`; never uses up an attempt | V-B3 | browser |
 | ✅ | `chooseCertification` | result page | token, choice | the token | Only for an AI pass **approved** by a reviewer; once only, enforced in the atomic DB update, so a double click can't issue two certificates | V-C1, V-C2 | unit tests (memory + MongoDB), browser |
 | ✅ | `reviewerLogin` | login page | password | | Timing-safe compare; httpOnly, sameSite=strict, 8 h cookie (secure in production); fails closed if the env vars are missing in production; 1.5 s delay on a wrong password | security | browser |

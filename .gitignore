@@ -16,3 +16,8 @@
 # CodeGraph local index
 .codegraph/
 .claude/worktrees/
+
+# any env file, at any level
+.env*
+!.env.example
+.Rhistory

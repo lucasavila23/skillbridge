@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { unstable_isUnrecognizedActionError, useRouter } from "next/navigation";
 import CodeMirror, { EditorView, type ViewUpdate } from "@uiw/react-codemirror";
 import { python } from "@codemirror/lang-python";
 import { markdown } from "@codemirror/lang-markdown";
@@ -175,7 +175,11 @@ export function Workspace({ sessionId, challenge, files: initialFiles, deadline,
     setConfirming(false);
     setSubmitError(undefined);
     await save(true); // flush queued events; submit itself only sends the files
-    const r = await submitLiveSession(sessionId, filesRef.current).catch(() => ({ error: "Could not submit. Your work is saved; try again." }));
+    const r = await submitLiveSession(sessionId, filesRef.current).catch((e) => {
+      // Page from an older deployment: reload to get the new version. Work is saved by the autosave above.
+      if (unstable_isUnrecognizedActionError(e)) location.reload();
+      return { error: "Could not submit. Your work is saved; try again." };
+    });
     if (r?.error) {
       setSubmitError(r.error);
       setSubmitting(null);
@@ -403,6 +407,8 @@ export function Workspace({ sessionId, challenge, files: initialFiles, deadline,
                     onUpdate={onUpdate}
                     theme="none"
                     extensions={extensions}
+                    // The completion popup takes Enter, so a fast typist silently loses newlines (seen while recording the demo).
+                    basicSetup={{ autocompletion: false }}
                     readOnly={cameraOff || !!submitting}
                     height="100%"
                     className="h-full"
