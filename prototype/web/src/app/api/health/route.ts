@@ -1,5 +1,5 @@
 import { collection } from "@/lib/db";
-import { PROMPT_VERSION, pickCaller, geminiCall } from "@/lib/assessor";
+import { PROMPT_VERSION, pickCaller, geminiCall, getGeminiModel } from "@/lib/assessor";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export async function GET() {
     ok: db !== "down" && caller !== null,
     version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
     db,
-    grader: caller === geminiCall ? `gemini:${process.env.GEMINI_MODEL || "gemini-2.5-flash"}` : caller ? "demo" : "none",
+    grader: caller === geminiCall ? `gemini:${getGeminiModel()}` : caller ? "demo" : "none",
     promptVersion: PROMPT_VERSION,
   });
 }
