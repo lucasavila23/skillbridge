@@ -9,7 +9,7 @@ Version 0.5, 2026-11-27. Status: preliminary, to be revisited. Merges v0.4 (2026
 | Challenges, rubrics, ground truth | JSON and text files in the repo | Version-linked to commits, which the ground-truth runs require; curated, clearly labelled examples | Team decision 2026-11-12 and 2026-11-27 |
 | AI grading | Gemini API, free tier (Google AI Studio); model version pinned at setup | Free; course-listed tool. AI scores criteria; code decides pass/fail | Team decision 2026-11-27 |
 | Payment | Fake door: "Certify for €15" records the choice, certificate issued free | No payment provider available; measures willingness to pay without simulating a charge | Team decision 2026-11-27 |
-| Identity | No logins; name + email, unguessable result and certificate links; one reviewer password | Logins are not needed to test the riskiest assumption | Team decision 2026-11-12 |
+| Identity | Student accounts (email + scrypt password, signed cookie); unguessable result and certificate links; one reviewer password | Progress and profiles need a stable identity. Supersedes "No logins" (Team decision 2026-11-12); see [ADR 0004](../docs/adr/0004-student-accounts-scrypt-and-signed-cookie.md) | Team decision 2026-11-29 |
 | Hosting | Local development for everyone, then Vercel | Working local setup first; deploy on push, per-commit previews, one-click rollback | Team decision |
 
 ## Environment and run rules

@@ -1,12 +1,15 @@
 # Roadmap
 
-Version 0.7, 2026-11-27. Status: preliminary, to be revisited. Merges v0.6 (2026-11-11) with the 2026-11-27 constitution session.
+Version 0.8, 2026-11-30. Updates Current behaviour for the final build. v0.7 (2026-11-27) merged v0.6 with the constitution session.
 
 ## Current behaviour
 
-- Nothing built yet for the application described by this constitution.
+As of 2026-11-30 (commit tagged `final`), live at https://skillbridge-jade-rho.vercel.app. Each line names its validation status; a line is only "works" when its named cases ran. [Team decision]
 
-The repository contains an earlier illustrative prototype; it does not establish that this journey works. The phases describe planned behaviour; add a present-tense line here only after its named validation passes.
+- **Submit and AI grading** works end to end: a signed-in student uploads code and a README (or submits from a live session), Gemini grades it against the published rubric, and a retry never uses an attempt. Unit tests pass (76/76); the full flow was also run by hand in a browser with real Gemini on 2026-11-30, with no committed e2e script ([validation](2026-11-29-submit-and-ai-grading/validation.md)). **Accuracy against ground truth is unrun:** the 20 samples are drafted but not yet labelled by the team, so Phase 1 validation 1 has no result yet.
+- **Reviewer and certificate** works end to end: a reviewer approves or rejects every pass with feedback; the student then chooses "Certify for €15" (fake door, no charge) and gets a public certificate; profiles at `/me` and `/u/[id]` ([validation](2026-11-29-reviewer-and-certificate/validation.md)).
+- **Live coding session** works end to end: one timed 90-minute sitting with a multi-file editor, in-browser Python, an AI helper that gives hints but not solutions, a camera-on check (nothing recorded) and an integrity log of pastes, tab switches and camera-off time that the reviewer sees ([validation](2026-11-30-live-coding-session/validation.md)). Added because authorship was the strongest student pain (14/17) and Phase 1 did not address it; the log is a signal for the reviewer, not proof of authorship. [Team decision 2026-11-30]
+- **Phase 1 validations 2 and 3** (student completion, certify clicks) have no recorded result; see [user-feedback.md](../evidence-log/user-feedback.md). [Missing]
 
 ## Phase 1: Certify a student's skill on a challenge (detailed)
 
@@ -44,4 +47,4 @@ Validation: **Certification works and is wanted**, all three must hold:
 
 - The [experiment card](../evidence-log/experiment-card.md) and the 11 Nov evidence notes say SkillBridge owns requirements; the 2026-11-27 decision gives companies the challenge and rubric. Align those files separately. [Contradictory]
 - Willingness to pay has conditional interview support; the 2026-11-11 report of repeated student interest still needs linked source records. [Missing]
-- Phase 1 does not verify authorship, the strongest student pain (14/17). [Missing]
+- Phase 1 does not verify authorship, the strongest student pain (14/17). The live session's integrity log is a first signal, not verification. [Partly addressed 2026-11-30]

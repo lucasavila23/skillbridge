@@ -8,6 +8,34 @@ IE University.
 **Start here:** [Venture Skeleton v0.1](evidence-log/venture-skeleton.md), the
 whole venture logic on one page.
 
+## Group Presentation II: final submission
+
+| Link | Where |
+|---|---|
+| Repository | https://github.com/lucasavila23/skillbridge |
+| `final` tag | https://github.com/lucasavila23/skillbridge/tree/final |
+| Live build | https://skillbridge-jade-rho.vercel.app (footer and [`/api/health`](https://skillbridge-jade-rho.vercel.app/api/health) show the commit it runs) |
+| Backup recording | [prototype/backups/2026-11-30-demo/](prototype/backups/2026-11-30-demo/) |
+| Presentation | _add link_ |
+
+**Phase Evidence Pack**
+
+| Claim | Proof |
+|---|---|
+| What works today, and what is unvalidated | [roadmap.md: Current behaviour](specs/roadmap.md#current-behaviour) |
+| Constitution, build path, run and undo | [mission.md](specs/mission.md), [tech-stack.md](specs/tech-stack.md) |
+| Sub-feature 1: submit and AI grading | [specs/2026-11-29-submit-and-ai-grading/](specs/2026-11-29-submit-and-ai-grading/) |
+| Sub-feature 2: reviewer and certificate | [specs/2026-11-29-reviewer-and-certificate/](specs/2026-11-29-reviewer-and-certificate/) |
+| Sub-feature 3: live coding session | [specs/2026-11-30-live-coding-session/](specs/2026-11-30-live-coding-session/) |
+| Ground truth and scored runs | [ground-truth/README.md](prototype/web/ground-truth/README.md), [evals/](prototype/web/evals/) |
+| User testing, both rounds | [user-feedback.md](evidence-log/user-feedback.md) |
+| Architecture overview (diagrams, data model, trust boundaries, failure modes) | [docs/architecture.md](docs/architecture.md) |
+| 19 technical decisions and why | [docs/adr/](docs/adr/README.md) |
+| CI (types, lint, tests, build on every PR) | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+| Security | [security.md](specs/security.md) |
+| Agent rules, briefs, lead and subagent use | [AGENTS.md](AGENTS.md), [briefs/](briefs/), [ai-usage-log.md](evidence-log/ai-usage-log.md) |
+| App code, tests, how to run | [prototype/web/README.md](prototype/web/README.md) |
+
 ## Group Project I: where each item lives
 
 | What to bring | File |

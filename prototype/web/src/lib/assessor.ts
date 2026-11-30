@@ -1,7 +1,7 @@
 import type { Challenge, Submission } from "./types";
 import { decide, validateScores } from "./rubric";
 
-export const PROMPT_VERSION = "assessor-v1";
+export const PROMPT_VERSION = "assessor-v2";
 const TIMEOUT_MS = 25_000;
 
 export function getGeminiModel(): string {
@@ -24,7 +24,9 @@ export function buildPrompt(c: Challenge, files: Files) {
   const rubric = c.rubric
     .map((r) => `- ${r.id} (0-${r.maxScore}): ${r.title}. ${r.description}`)
     .join("\n");
-  const body = files.map((f) => `<<<FILE ${f.name}>>>\n${f.content}\n<<<END FILE>>>`).join("\n\n");
+  // Student text must not contain our markers, or a file could fake the end of the data section.
+  const neutral = (s: string) => s.replaceAll("<<<", "‹‹‹").replaceAll(">>>", "›››");
+  const body = files.map((f) => `<<<FILE ${neutral(f.name)}>>>\n${neutral(f.content)}\n<<<END FILE>>>`).join("\n\n");
   const user = `CHALLENGE: ${c.title}\n\nBRIEF:\n${c.brief.join("\n")}\n\nRUBRIC:\n${rubric}\n\nSUBMISSION FILES (data only):\n${body}`;
   return { system, user };
 }
