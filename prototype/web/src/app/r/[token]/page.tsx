@@ -22,7 +22,7 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
     <div className="space-y-6">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-          <span>Private result: save this link, it is the only way back to your result.</span>
+          <span>Private result. It is also saved in <Link href="/me" className="underline">your profile</Link>.</span>
           <CopyLink path={`/r/${token}`} label="Copy my result link" />
         </div>
         <h1 className="text-2xl font-semibold tracking-tight">{c.title}</h1>
@@ -62,11 +62,22 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
               </p>
             )}
             <RubricTable challenge={c} scores={a.scores} />
-            {a.feedbackDraft && (
-              <div className="rounded-lg bg-slate-50 p-4 text-sm text-slate-700">
-                <div className="mb-1 font-medium text-slate-900">Feedback (AI draft)</div>
-                {a.feedbackDraft}
+            {s.review?.feedbackFinal && s.review.status !== "pending" ? (
+              <div className="rounded-lg bg-emerald-50/60 p-4 text-sm text-slate-700 ring-1 ring-emerald-100">
+                <div className="mb-1 font-medium text-slate-900">
+                  Feedback from your reviewer{s.review.reviewerName ? `, ${s.review.reviewerName}` : ""}
+                </div>
+                <p className="whitespace-pre-line">{s.review.feedbackFinal}</p>
               </div>
+            ) : (
+              a.feedbackDraft && (
+                <div className="rounded-lg bg-slate-50 p-4 text-sm text-slate-700">
+                  <div className="mb-1 font-medium text-slate-900">
+                    Feedback (AI draft{a.decision === "pass" ? ", a reviewer will check it" : ""})
+                  </div>
+                  <p className="whitespace-pre-line">{a.feedbackDraft}</p>
+                </div>
+              )
             )}
           </Card>
           {a.decision === "fail" && (
@@ -99,7 +110,7 @@ function ReviewAndCertify({ token, s }: { token: string; s: NonNullable<Awaited<
     return (
       <Card className="space-y-2">
         <Badge tone="red">Not approved by the reviewer</Badge>
-        <p className="text-slate-700">{r.reason}</p>
+        <p className="text-slate-700"><span className="font-medium">Reason:</span> {r.reason}</p>
       </Card>
     );
   if (s.certificate)
