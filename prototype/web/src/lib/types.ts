@@ -53,4 +53,43 @@ export type Submission = {
   };
   certification?: { choice: "certify" | "decline"; choseAt: Date };
   certificate?: { token: string; issuedAt: Date };
+  /** Set when the work came from a live session. */
+  session?: { id: string; summary: IntegritySummary };
+};
+
+// ---- live coding session ----
+export type Files = { name: string; content: string }[];
+/** t = epoch ms, reported by the student's browser. */
+export type SessionEvent =
+  | { t: number; type: "paste"; file: string; chars: number; lines: number }
+  | { t: number; type: "tab-hidden" | "tab-visible" | "camera-off" | "camera-on" | "run" };
+export type ChatMsg = { role: "user" | "helper"; text: string; t: number };
+export type Snapshot = { t: number; files: Files };
+export type LiveSession = {
+  id: string; // also the secret in /session/[id]; only the owner (by email) can open it
+  email: string;
+  name: string;
+  challengeId: string;
+  startedAt: Date;
+  deadline: Date;
+  status: "active" | "submitted";
+  files: Files;
+  typedChars: number;
+  events: SessionEvent[];
+  chat: ChatMsg[];
+  snapshots: Snapshot[];
+  submittedAt?: Date;
+  resultToken?: string;
+};
+export type IntegritySummary = {
+  minutes: number;
+  cameraOffMs: number;
+  tabHiddenCount: number;
+  tabHiddenMs: number;
+  pastes: number;
+  pastedChars: number;
+  largestPasteLines: number;
+  typedChars: number;
+  helperQuestions: number;
+  runs: number;
 };
