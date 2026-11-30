@@ -7,6 +7,8 @@ IE University.
 
 **Live app:** https://skillbridge-jade-rho.vercel.app
 
+**Presentation:** https://canva.link/cdxfw8tx4vdrdnr
+
 **Start here:** [Venture Skeleton v0.1](evidence-log/venture-skeleton.md), the
 whole venture logic on one page.
 
@@ -18,7 +20,7 @@ whole venture logic on one page.
 | `final` tag | https://github.com/lucasavila23/skillbridge/tree/final |
 | Live build | https://skillbridge-jade-rho.vercel.app (footer and [`/api/health`](https://skillbridge-jade-rho.vercel.app/api/health) show the commit it runs) |
 | Backup recording | [prototype/backups/2026-11-30-demo/](prototype/backups/2026-11-30-demo/) |
-| Presentation | _add link_ |
+| Presentation | https://canva.link/cdxfw8tx4vdrdnr |
 
 **Phase Evidence Pack**
 
