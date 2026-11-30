@@ -24,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 text-sm text-slate-600">
             <div className="flex items-center gap-5">
               <Link href="/" className="text-lg font-semibold tracking-tight text-slate-900">
-                Skill<span className="text-indigo-600">Bridge</span>
+                Skill<span className="text-emerald-600">Bridge</span>
               </Link>
               <Link href="/challenges" className="hover:text-slate-900">Challenges</Link>
               <Link href="/how-it-works" className="hover:text-slate-900">How it works</Link>
@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </form>
                 </>
               ) : (
-                <Link href="/login" className="font-medium text-indigo-700 hover:text-indigo-900">Sign in</Link>
+                <Link href="/login" className="font-medium text-emerald-700 hover:text-emerald-900">Sign in</Link>
               )}
             </div>
           </nav>

@@ -18,7 +18,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ to
 
   return (
     <div className="space-y-6">
-      <Card className="space-y-3 border-indigo-200">
+      <Card className="space-y-3 border-emerald-200">
         <Badge tone="indigo">SkillBridge certificate</Badge>
         <h1 className="text-3xl font-semibold tracking-tight">{s.name}</h1>
         <p className="text-slate-700">

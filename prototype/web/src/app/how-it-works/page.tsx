@@ -18,7 +18,7 @@ export default function HowItWorks() {
         {steps.map(([title, text], i) => (
           <li key={title}>
             <Card className="flex gap-4">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white">{i + 1}</span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white">{i + 1}</span>
               <div>
                 <h2 className="font-semibold">{title}</h2>
                 <p className="text-slate-600">{text}</p>

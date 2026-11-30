@@ -50,7 +50,7 @@ export function SubmitForm({ challengeId, student }: { challengeId: string; stud
           multiple
           required
           onChange={(e) => pick([...(e.target.files ?? [])])}
-          className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-medium file:text-indigo-700"
+          className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-medium file:text-emerald-700"
         />
         <span className="block text-slate-500">
           Up to 5 plain-text code files plus one README.md, 100 KB in total. Select them all at once.

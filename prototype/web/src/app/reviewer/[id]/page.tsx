@@ -16,7 +16,7 @@ export default async function ReviewDetail({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-6">
-      <Link href="/reviewer" className="text-sm text-indigo-700 underline">← Back to queue</Link>
+      <Link href="/reviewer" className="text-sm text-emerald-700 underline">← Back to queue</Link>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{s.name}</h1>
         <p className="text-slate-600">{c.title} · attempt {s.attempt} · AI decision: pass</p>

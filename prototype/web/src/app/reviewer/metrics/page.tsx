@@ -23,7 +23,7 @@ export default async function Metrics() {
   ];
   return (
     <div className="space-y-6">
-      <Link href="/reviewer" className="text-sm text-indigo-700 underline">← Back to queue</Link>
+      <Link href="/reviewer" className="text-sm text-emerald-700 underline">← Back to queue</Link>
       <h1 className="text-2xl font-semibold tracking-tight">Pilot metrics</h1>
       <Card className="p-0">
         <table className="w-full text-sm">

@@ -21,7 +21,7 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
           <span>Private result: save this link, it is the only way back to your result.</span>
           <CopyLink path={`/r/${token}`} label="Copy my result link" />
         </div>
@@ -73,7 +73,7 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
             <Card className="text-slate-700">
               This attempt cannot be certified.{" "}
               {s.attempt < 2 ? (
-                <Link href={`/challenges/${c.id}`} className="text-indigo-700 underline">You have one more attempt.</Link>
+                <Link href={`/challenges/${c.id}`} className="text-emerald-700 underline">You have one more attempt.</Link>
               ) : (
                 "You have used both attempts."
               )}

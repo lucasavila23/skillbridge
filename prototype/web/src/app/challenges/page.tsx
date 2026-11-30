@@ -20,11 +20,11 @@ export default function ChallengesPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         {challenges.map((c) => (
           <Link key={c.id} href={`/challenges/${c.id}`} className="group">
-            <Card className="h-full space-y-3 transition group-hover:border-indigo-300 group-hover:shadow-sm">
+            <Card className="h-full space-y-3 transition group-hover:border-emerald-300 group-hover:shadow-sm">
               <div className="text-xs font-medium uppercase tracking-wide text-slate-500">
                 {c.role} · {c.timeEstimate}
               </div>
-              <h2 className="text-lg font-semibold group-hover:text-indigo-700">{c.title}</h2>
+              <h2 className="text-lg font-semibold group-hover:text-emerald-700">{c.title}</h2>
               <p className="text-sm text-slate-600">{c.summary}</p>
               <ExampleLabel />
             </Card>

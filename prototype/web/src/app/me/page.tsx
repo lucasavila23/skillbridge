@@ -39,7 +39,7 @@ export default async function MySubmissions() {
             const [label, tone] = status(s);
             return (
               <li key={s.id}>
-                <Link href={`/r/${s.resultToken}`} className="block rounded-xl border border-slate-200 bg-white p-4 hover:border-indigo-300">
+                <Link href={`/r/${s.resultToken}`} className="block rounded-xl border border-slate-200 bg-white p-4 hover:border-emerald-300">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <span className="font-medium">{getChallenge(s.challengeId)?.title ?? s.challengeId}</span>
                     <Badge tone={tone}>{label}</Badge>

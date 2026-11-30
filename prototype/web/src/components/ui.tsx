@@ -18,7 +18,7 @@ const tones = {
   red: "bg-rose-50 text-rose-800 ring-rose-200",
   amber: "bg-amber-50 text-amber-800 ring-amber-200",
   slate: "bg-slate-100 text-slate-700 ring-slate-200",
-  indigo: "bg-indigo-50 text-indigo-800 ring-indigo-200",
+  indigo: "bg-sky-50 text-sky-800 ring-sky-200",
 };
 
 export function Badge({ tone, children }: { tone: keyof typeof tones; children: React.ReactNode }) {
@@ -26,11 +26,11 @@ export function Badge({ tone, children }: { tone: keyof typeof tones; children: 
 }
 
 export const button =
-  "inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50";
+  "inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50";
 export const buttonGhost =
   "inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50";
 export const input =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100";
 
 /** Rubric with optional scores: used on the challenge, result, reviewer and certificate pages. */
 export function RubricTable({ challenge, scores }: { challenge: Challenge; scores?: Score[] }) {

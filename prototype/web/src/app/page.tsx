@@ -29,7 +29,7 @@ function PrimaryCTA({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/challenges"
-      className={`group inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-indigo-600 to-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:shadow-xl hover:shadow-indigo-600/30 hover:brightness-110 ${className}`}
+      className={`group inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 ${className}`}
     >
       {CTA}
       <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-0.5" />
@@ -69,19 +69,16 @@ export default function Home() {
       {/* ---------- HERO ---------- */}
       <section className="bleed relative overflow-hidden border-b border-slate-200/70">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)]" />
-        <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[34rem] -translate-x-[70%] rounded-full bg-indigo-400/30 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -top-20 left-1/2 h-[28rem] w-[28rem] translate-x-[10%] rounded-full bg-fuchsia-400/25 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute top-60 left-1/2 h-[22rem] w-[22rem] -translate-x-1/2 rounded-full bg-sky-300/25 blur-3xl" />
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 py-20 sm:py-28 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/70 px-3 py-1 text-xs font-medium text-indigo-700 backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/70 px-3 py-1 text-xs font-medium text-emerald-700 backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Pilot open · free to try
             </span>
             <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight text-slate-900 sm:text-6xl">
               Prove what you can build.{" "}
-              <span className="bg-linear-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent">
+              <span className="text-emerald-700">
                 Get certified by people who check the work.
               </span>
             </h1>
@@ -107,10 +104,9 @@ export default function Home() {
 
           {/* product visual */}
           <div className="relative mx-auto w-full max-w-md">
-            <div className="absolute -inset-4 rounded-[2rem] bg-linear-to-br from-indigo-500/20 via-violet-500/10 to-fuchsia-500/20 blur-2xl" aria-hidden />
-            <div className="relative rotate-1 rounded-2xl border border-white/60 bg-white/90 p-6 shadow-2xl shadow-indigo-900/10 backdrop-blur transition duration-500 hover:rotate-0">
+            <div className="relative rotate-1 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/10 transition duration-500 hover:rotate-0">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                   <Icon name="badge" className="h-3.5 w-3.5" /> SkillBridge certificate
                 </span>
               </div>
@@ -127,7 +123,7 @@ export default function Home() {
                       <span className="font-mono text-slate-500">{exampleScores[i]}/{c.maxScore}</span>
                     </div>
                     <div className="mt-1 h-1.5 rounded-full bg-slate-100">
-                      <div className="h-1.5 rounded-full bg-linear-to-r from-indigo-500 to-violet-500" style={{ width: `${(exampleScores[i] / c.maxScore) * 100}%` }} />
+                      <div className="h-1.5 rounded-full bg-emerald-600" style={{ width: `${(exampleScores[i] / c.maxScore) * 100}%` }} />
                     </div>
                   </div>
                 ))}
@@ -154,12 +150,12 @@ export default function Home() {
       {/* ---------- EVIDENCE BAND ---------- */}
       <section className="bleed bg-slate-950 text-white">
         <div className="mx-auto max-w-6xl px-4 py-16">
-          <p className="text-sm font-semibold uppercase tracking-widest text-indigo-300">Why proof of skill matters</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-emerald-300">Why proof of skill matters</p>
           <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight">Getting a first job is hard. Showing real work helps.</h2>
           <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {evidence.map((e) => (
               <div key={e.stat} className="flex flex-col gap-3 bg-slate-950 p-6">
-                <p className="bg-linear-to-r from-indigo-300 to-fuchsia-300 bg-clip-text text-4xl font-semibold tracking-tight text-transparent">{e.stat}</p>
+                <p className="text-4xl font-semibold tracking-tight text-white">{e.stat}</p>
                 <p className="text-sm leading-relaxed text-slate-300">{e.text}</p>
                 <p className="mt-auto text-[11px] leading-snug text-slate-500">{e.source}</p>
               </div>
@@ -171,15 +167,15 @@ export default function Home() {
       {/* ---------- HOW IT WORKS ---------- */}
       <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">How it works</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-emerald-600">How it works</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">From challenge to certificate in four steps</h2>
         </div>
         <ol className="relative mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div aria-hidden className="absolute top-7 right-[12%] left-[12%] hidden h-px bg-linear-to-r from-indigo-200 via-violet-300 to-fuchsia-200 lg:block" />
+          <div aria-hidden className="absolute top-7 right-[12%] left-[12%] hidden h-px bg-slate-200 lg:block" />
           {steps.map((s, i) => (
             <li key={s.title} className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center gap-3">
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/30">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-white">
                   <Icon name={s.icon} className="h-6 w-6" />
                 </span>
                 <span className="font-mono text-xs text-slate-400">0{i + 1}</span>
@@ -195,12 +191,12 @@ export default function Home() {
       <section className="bleed border-y border-slate-200/70 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-24">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">Why certify with SkillBridge</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-emerald-600">Why certify with SkillBridge</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">A certificate that shows the work, not just a badge</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-linear-to-br from-indigo-50 to-white p-7 md:col-span-2 md:row-span-2">
-              <Icon name="doc" className="h-7 w-7 text-indigo-600" />
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-7 md:col-span-2 md:row-span-2">
+              <Icon name="doc" className="h-7 w-7 text-emerald-600" />
               <h3 className="mt-4 text-xl font-semibold">Proof recruiters can inspect</h3>
               <p className="mt-2 max-w-md text-slate-600">
                 Your certificate shows the score for every rubric criterion and the reviewer&apos;s feedback, so a recruiter sees
@@ -211,7 +207,7 @@ export default function Home() {
                   <div key={c.id} className="flex items-center justify-between gap-4 text-sm">
                     <span className="flex items-center gap-2 text-slate-700">
                       {c.title}
-                      {c.mustPass && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">must pass</span>}
+                      {c.mustPass && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">must pass</span>}
                     </span>
                     <span className="font-mono text-slate-500">{exampleScores[i]}/{c.maxScore}</span>
                   </div>
@@ -224,8 +220,8 @@ export default function Home() {
               { icon: "euro", title: "Free to try", text: "€15 only if you pass and a reviewer approves." },
               { icon: "retry", title: "Two attempts", text: "Learn from the feedback and try again." },
             ].map((f) => (
-              <div key={f.title} className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-indigo-200 hover:shadow-sm">
-                <Icon name={f.icon as keyof typeof paths} className="h-6 w-6 text-indigo-600" />
+              <div key={f.title} className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-emerald-200 hover:shadow-sm">
+                <Icon name={f.icon as keyof typeof paths} className="h-6 w-6 text-emerald-600" />
                 <h3 className="mt-3 font-semibold">{f.title}</h3>
                 <p className="mt-1 text-sm text-slate-600">{f.text}</p>
               </div>
@@ -238,28 +234,28 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 py-24">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">Challenges</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-emerald-600">Challenges</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Modelled on real teams</h2>
             <p className="mt-2 text-slate-600">Examples written by the SkillBridge team for the pilot. No company supplied them.</p>
           </div>
-          <Link href="/challenges" className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:text-indigo-900">
+          <Link href="/challenges" className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:text-emerald-900">
             All challenges <Icon name="arrow" className="h-4 w-4" />
           </Link>
         </div>
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {challenges.map((c) => (
-            <Link key={c.id} href={`/challenges/${c.id}`} className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg">
-              <div aria-hidden className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-indigo-100 opacity-0 blur-2xl transition group-hover:opacity-100" />
+            <Link key={c.id} href={`/challenges/${c.id}`} className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg">
+              <div aria-hidden className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-emerald-100 opacity-0 blur-2xl transition group-hover:opacity-100" />
               <div className="relative">
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{c.companyStyle}</p>
-                <h3 className="mt-2 text-xl font-semibold group-hover:text-indigo-700">{c.title}</h3>
+                <h3 className="mt-2 text-xl font-semibold group-hover:text-emerald-700">{c.title}</h3>
                 <p className="mt-2 text-sm text-slate-600">{c.summary}</p>
                 <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{c.role}</span>
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{c.timeEstimate}</span>
                   <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800 ring-1 ring-amber-200">Example</span>
                 </div>
-                <span className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-indigo-700">
+                <span className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">
                   Start this challenge <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-0.5" />
                 </span>
               </div>
@@ -270,11 +266,10 @@ export default function Home() {
 
       {/* ---------- COMPANIES ---------- */}
       <section className="mx-auto max-w-6xl px-4 pb-24">
-        <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-slate-900 via-indigo-950 to-slate-900 p-8 text-white sm:p-12">
-          <div aria-hidden className="absolute -right-20 -bottom-24 h-72 w-72 rounded-full bg-violet-500/30 blur-3xl" />
+        <div className="relative overflow-hidden rounded-3xl bg-slate-900 p-8 text-white sm:p-12">
           <div className="relative grid gap-8 md:grid-cols-2 md:items-center">
             <div>
-              <Icon name="building" className="h-8 w-8 text-indigo-300" />
+              <Icon name="building" className="h-8 w-8 text-emerald-300" />
               <h2 className="mt-4 text-3xl font-semibold tracking-tight">Hiring interns? Set a challenge for your company.</h2>
               <p className="mt-3 text-slate-300">
                 Describe the work your team really does, set the rubric, and see candidates&apos; graded, human-reviewed
@@ -318,14 +313,14 @@ export default function Home() {
 
       {/* ---------- FINAL CTA ---------- */}
       <section className="bleed relative overflow-hidden">
-        <div aria-hidden className="absolute inset-0 bg-linear-to-br from-indigo-600 via-violet-600 to-fuchsia-600" />
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.15)_1px,transparent_1px)] [background-size:22px_22px]" />
+        <div aria-hidden className="absolute inset-0 bg-slate-950" />
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:22px_22px]" />
         <div className="relative mx-auto max-w-3xl px-4 py-20 text-center text-white">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">Ready to prove it?</h2>
-          <p className="mx-auto mt-4 max-w-xl text-indigo-100">
+          <p className="mx-auto mt-4 max-w-xl text-slate-300">
             Pick a challenge, submit your work, and get a certificate that shows what you can actually do.
           </p>
-          <Link href="/challenges" className="group mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-indigo-700 shadow-xl transition hover:bg-indigo-50">
+          <Link href="/challenges" className="group mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100">
             {CTA}
             <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </Link>
