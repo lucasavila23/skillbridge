@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="flex items-center gap-4">
               {student ? (
                 <>
-                  <Link href="/me" className="hover:text-slate-900">My submissions</Link>
+                  <Link href="/me" className="hover:text-slate-900">Profile</Link>
                   <form action={studentLogout}>
                     <button className="rounded-md border border-slate-300 px-2 py-0.5 text-xs hover:bg-slate-50">Sign out</button>
                   </form>

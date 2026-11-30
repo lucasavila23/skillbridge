@@ -92,11 +92,23 @@ function memory(m: Map<string, Doc>): Coll {
 }
 
 // ---- student accounts ----
-export type User = { _id: string; email: string; name: string; passwordHash: string; createdAt: Date };
+export type ProfileFields = {
+  headline?: string;
+  location?: string;
+  github?: string;
+  linkedin?: string;
+  website?: string;
+  /** Set once the student makes the profile public; the public URL is /u/<publicId>. */
+  publicId?: string;
+  isPublic?: boolean;
+};
+export type User = { _id: string; email: string; name: string; passwordHash: string; createdAt: Date } & ProfileFields;
 export type Users = {
   findByEmail(email: string): Promise<User | null>;
+  findByPublicId(publicId: string): Promise<User | null>;
   /** Throws EMAIL_TAKEN if the email already has an account (unique index in Mongo). */
   insert(u: User): Promise<void>;
+  update(email: string, set: Partial<Pick<User, "name"> & ProfileFields>): Promise<void>;
 };
 
 export function users(): Promise<Users> {
@@ -104,9 +116,16 @@ export function users(): Promise<Users> {
   if (uri)
     return (g.__users ??= (async () => {
       const c = database(await client(uri)).collection<User>("users");
-      await c.createIndex({ email: 1 }, { unique: true });
+      await Promise.all([
+        c.createIndex({ email: 1 }, { unique: true }),
+        c.createIndex({ publicId: 1 }, { unique: true, sparse: true }),
+      ]);
       return {
         findByEmail: (email: string) => c.findOne({ email }),
+        findByPublicId: (publicId: string) => c.findOne({ publicId }),
+        update: async (email: string, set: Partial<User>) => {
+          await c.updateOne({ email }, { $set: set });
+        },
         insert: async (u: User) => {
           try {
             await c.insertOne(u);
@@ -123,6 +142,11 @@ export function users(): Promise<Users> {
   const m = (g.__memUsers ??= new Map());
   return Promise.resolve({
     findByEmail: async (email) => m.get(email) ?? null,
+    findByPublicId: async (publicId) => [...m.values()].find((u) => u.publicId === publicId) ?? null,
+    update: async (email, set) => {
+      const u = m.get(email);
+      if (u) m.set(email, { ...u, ...set });
+    },
     insert: async (u) => {
       if (m.has(u.email)) throw new Error("EMAIL_TAKEN");
       m.set(u.email, u);

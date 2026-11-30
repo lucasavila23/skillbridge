@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState } from "react";
 import { checkSubmission } from "@/lib/submission-rules";
-import { reviewerDecision, reviewerLogin, studentLogin, studentSignup, submitSolution, type FormState } from "@/app/actions";
+import { reviewerDecision, reviewerLogin, studentLogin, studentSignup, submitSolution, updateProfile, type FormState } from "@/app/actions";
 import { button, buttonGhost, input } from "./ui";
 
 function ErrorLine({ state }: { state: FormState }) {
@@ -173,5 +173,40 @@ export function CopyLink({ path, label = "Copy link" }: { path: string; label?: 
     >
       {done ? "Copied" : label}
     </button>
+  );
+}
+
+type ProfileValues = { name: string; headline?: string; location?: string; github?: string; linkedin?: string; website?: string; isPublic?: boolean };
+
+export function ProfileForm({ values }: { values: ProfileValues }) {
+  const [state, action, pending] = useActionState(updateProfile, {});
+  const field = (name: keyof ProfileValues, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <label className="block space-y-1 text-sm">
+      <span className="font-medium">{label}</span>
+      <input name={name} defaultValue={values[name] as string | undefined} className={input} {...props} />
+    </label>
+  );
+  return (
+    <form action={action} className="space-y-5">
+      {field("name", "Full name (shown on new certificates)", { required: true, maxLength: 100, autoComplete: "name" })}
+      {field("headline", "Headline", { maxLength: 120, placeholder: "Final-year CS student · backend and data" })}
+      {field("location", "Location", { maxLength: 80, placeholder: "Madrid, Spain", autoComplete: "address-level2" })}
+      <div className="grid gap-5 sm:grid-cols-2">
+        {field("github", "GitHub", { placeholder: "github.com/yourname", inputMode: "url" })}
+        {field("linkedin", "LinkedIn", { placeholder: "linkedin.com/in/yourname", inputMode: "url" })}
+      </div>
+      {field("website", "Website or portfolio", { placeholder: "yourname.dev", inputMode: "url" })}
+      <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+        <input type="checkbox" name="isPublic" defaultChecked={values.isPublic} className="mt-0.5 size-4 accent-emerald-600" />
+        <span>
+          <span className="font-medium">Public profile</span>
+          <span className="block text-slate-600">
+            Anyone with the link sees your name, headline, links and the certificates you have earned. Never your email, scores of attempts that didn&apos;t pass, or your files.
+          </span>
+        </span>
+      </label>
+      <ErrorLine state={state} />
+      <button className={button} disabled={pending}>{pending ? "Saving…" : "Save profile"}</button>
+    </form>
   );
 }

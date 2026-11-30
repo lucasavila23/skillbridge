@@ -12,6 +12,7 @@ import { getStudent, safeNext, signStudent, STUDENT_COOKIE } from "@/lib/student
 import { users } from "@/lib/db";
 import { DUMMY_HASH, hashPassword, PASSWORD_RULE, passwordOk, verifyPassword } from "@/lib/passwords";
 import { newToken } from "@/lib/store";
+import { cleanProfile } from "@/lib/profile";
 
 export type FormState = {
   error?: string;
@@ -86,6 +87,28 @@ export async function studentSignup(_: FormState, form: FormData): Promise<FormS
   const err = await startSession(name, email);
   if (err) return { error: err, name, email };
   redirect(safeNext(form.get("next")));
+}
+
+export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {
+  const student = await getStudent();
+  if (!student) redirect("/login?next=/me/edit");
+  const raw = Object.fromEntries(["name", "headline", "location", "github", "linkedin", "website", "isPublic"].map((k) => [k, String(form.get(k) ?? "")]));
+  const c = cleanProfile(raw);
+  if (!c.ok) return { error: c.error };
+  try {
+    const u = await users();
+    const me = await u.findByEmail(student.email);
+    if (!me) return { error: "Your account was not found. Sign in again." };
+    // The public link id is created the first time the profile is made public and then kept, so shared links keep working.
+    await u.update(student.email, { name: c.name, ...c.fields, ...(c.fields.isPublic && !me.publicId ? { publicId: newToken().slice(0, 12) } : {}) });
+  } catch {
+    return { error: "Could not save your profile. Try again." };
+  }
+  if (c.name !== student.name) {
+    const err = await startSession(c.name, student.email);
+    if (err) return { error: err };
+  }
+  redirect("/me?saved=1");
 }
 
 export async function studentLogin(_: FormState, form: FormData): Promise<FormState> {
