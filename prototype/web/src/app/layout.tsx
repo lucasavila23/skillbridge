@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { getStudent } from "@/lib/student-auth";
+import { studentLogout } from "./actions";
 import "./globals.css";
 
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -13,18 +15,31 @@ export const metadata: Metadata = {
 
 const version = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const student = await getStudent();
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
         <header className="border-b border-slate-200 bg-white">
-          <nav className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-            <Link href="/" className="text-lg font-semibold tracking-tight">
-              Skill<span className="text-indigo-600">Bridge</span>
-            </Link>
-            <div className="flex gap-5 text-sm text-slate-600">
-              <Link href="/" className="hover:text-slate-900">Challenges</Link>
+          <nav className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 text-sm text-slate-600">
+            <div className="flex items-center gap-5">
+              <Link href="/" className="text-lg font-semibold tracking-tight text-slate-900">
+                Skill<span className="text-indigo-600">Bridge</span>
+              </Link>
+              <Link href="/challenges" className="hover:text-slate-900">Challenges</Link>
               <Link href="/how-it-works" className="hover:text-slate-900">How it works</Link>
+            </div>
+            <div className="flex items-center gap-4">
+              {student ? (
+                <>
+                  <Link href="/me" className="hover:text-slate-900">My submissions</Link>
+                  <form action={studentLogout}>
+                    <button className="rounded-md border border-slate-300 px-2 py-0.5 text-xs hover:bg-slate-50">Sign out</button>
+                  </form>
+                </>
+              ) : (
+                <Link href="/login" className="font-medium text-indigo-700 hover:text-indigo-900">Sign in</Link>
+              )}
             </div>
           </nav>
         </header>

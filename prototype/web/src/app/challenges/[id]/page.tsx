@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getChallenge } from "@/lib/challenges";
-import { Card, ExampleLabel, RubricTable } from "@/components/ui";
+import { getStudent } from "@/lib/student-auth";
+import { button, Card, ExampleLabel, RubricTable } from "@/components/ui";
 import { SubmitForm } from "@/components/forms";
 
 // Grading runs inside this page's server action; give the model call room on Vercel.
@@ -9,6 +11,7 @@ export const maxDuration = 60;
 export default async function ChallengePage({ params }: { params: Promise<{ id: string }> }) {
   const c = getChallenge((await params).id);
   if (!c) notFound();
+  const student = await getStudent();
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -17,6 +20,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
         </div>
         <h1 className="text-3xl font-semibold tracking-tight">{c.title}</h1>
         <ExampleLabel />
+        <p className="text-sm text-slate-600">Certificate €15, charged only if you pass and a reviewer approves. Free to try.</p>
       </div>
 
       <Card className="space-y-3">
@@ -37,10 +41,18 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
         <RubricTable challenge={c} />
       </Card>
 
-      <Card className="space-y-3">
-        <h2 className="font-semibold">Submit your solution</h2>
-        <SubmitForm challengeId={c.id} />
-      </Card>
+      {student ? (
+        <Card className="space-y-3">
+          <h2 className="font-semibold">Submit your solution</h2>
+          <SubmitForm challengeId={c.id} student={student} />
+        </Card>
+      ) : (
+        <Card className="space-y-3">
+          <h2 className="font-semibold">Sign in to start this challenge</h2>
+          <p className="text-sm text-slate-600">Your result and certificate use the name and email you sign in with.</p>
+          <Link href={`/login?next=/challenges/${c.id}`} className={button}>Continue with Google</Link>
+        </Card>
+      )}
     </div>
   );
 }

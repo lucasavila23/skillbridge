@@ -7,7 +7,7 @@ export type RuleResult =
   | { ok: true; files: { name: string; content: string }[] }
   | { ok: false; error: string };
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** V-A2: every rejection returns a reason the student can act on. */
 export function checkSubmission(name: string, email: string, raw: RawFile[]): RuleResult {

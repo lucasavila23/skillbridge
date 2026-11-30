@@ -58,6 +58,11 @@ export async function getByCertToken(token: string) {
   return (await (await col()).findOne({ "certificate.token": token })) ?? undefined;
 }
 
+/** A student's own submissions, newest first. */
+export async function listByEmail(email: string) {
+  return (await (await col()).find({ email: normaliseEmail(email) })).reverse();
+}
+
 export async function listPendingReviews() {
   return (await col()).find({ "review.status": "pending" });
 }

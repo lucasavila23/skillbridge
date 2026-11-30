@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState } from "react";
 import { checkSubmission } from "@/lib/submission-rules";
-import { reviewerDecision, reviewerLogin, submitSolution, type FormState } from "@/app/actions";
+import { reviewerDecision, reviewerLogin, studentLogin, submitSolution, type FormState } from "@/app/actions";
 import { button, buttonGhost, input } from "./ui";
 
 function ErrorLine({ state }: { state: FormState }) {
@@ -11,7 +11,7 @@ function ErrorLine({ state }: { state: FormState }) {
   ) : null;
 }
 
-export function SubmitForm({ challengeId }: { challengeId: string }) {
+export function SubmitForm({ challengeId, student }: { challengeId: string; student: { name: string; email: string } }) {
   const [state, action, pending] = useActionState(submitSolution, {});
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState<string>();
@@ -38,16 +38,10 @@ export function SubmitForm({ challengeId }: { challengeId: string }) {
       className="space-y-4"
     >
       <input type="hidden" name="challengeId" value={challengeId} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-1 text-sm">
-          <span className="font-medium">Name</span>
-          <input name="name" required className={input} autoComplete="name" />
-        </label>
-        <label className="space-y-1 text-sm">
-          <span className="font-medium">Email</span>
-          <input name="email" type="email" required className={input} autoComplete="email" />
-        </label>
-      </div>
+      <p className="text-sm text-slate-600">
+        Submitting as <span className="font-medium text-slate-900">{student.name}</span>{" "}
+        <span className="break-all">({student.email})</span>
+      </p>
       <label className="block space-y-1 text-sm">
         <span className="font-medium">Files</span>
         <input
@@ -99,6 +93,25 @@ export function LoginForm() {
       </label>
       <ErrorLine state={state} />
       <button className={button} disabled={pending}>Sign in</button>
+    </form>
+  );
+}
+
+export function StudentLoginForm({ next }: { next?: string }) {
+  const [state, action, pending] = useActionState(studentLogin, {});
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="next" value={next ?? ""} />
+      <label className="block space-y-1 text-sm">
+        <span className="font-medium">Name</span>
+        <input name="name" required defaultValue={state.name} className={input} autoComplete="name" />
+      </label>
+      <label className="block space-y-1 text-sm">
+        <span className="font-medium">Email</span>
+        <input name="email" type="email" required defaultValue={state.email} className={input} autoComplete="email" />
+      </label>
+      <ErrorLine state={state} />
+      <button className={`${button} w-full`} disabled={pending}>Continue</button>
     </form>
   );
 }
