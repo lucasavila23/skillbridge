@@ -1,6 +1,6 @@
 # ADR 0013: Ground-truth evaluation harness with human labels and fixed thresholds
 
-- **Status:** Accepted. Harness built; **labels not yet written, no scored run exists** (`ground-truth/labels.json` is `[]`, `evals/latest.json` is `{ "date": null }`).
+- **Status:** Accepted. First scored run 2026-11-30 on 10 human-labelled `csv-validator` samples: 9/10 agree (threshold ≥ 9/10, 2-of-3 majority), 0 false-pass trials, the injection item failed 3/3: **PASS**. Commit `af87a53`, `assessor-v2`, gemini-3.5-flash-lite, temperature 0, 3 trials each.
 - **Date:** 2026-11-12 (method in the [certification design](../superpowers/specs/2026-11-12-certification-feature-design.md)); 2026-11-29 (runner `64ccc15`, 20 samples `18d2935`)
 - **Scope:** `prototype/web/`. Paths below are relative to it. Line numbers are as of the `final` commit (2026-11-30).
 
@@ -34,7 +34,7 @@ Good:
 - The injection and false-pass rules test exactly the failures that matter most ([ADR 0010](0010-ai-scores-code-decides.md), [ADR 0012](0012-prompt-injection-defence.md)).
 
 Bad / known limits:
-- **As of 2026-11-30 there is no scored result.** No accuracy figure may be quoted until labels exist and a run is made with `assessor-v2`.
+- **Scope of the result:** 10 samples, one challenge, joint (not blind) holistic labels from two external reviewers. One disagreement (csv-s06: one-line README, must-pass `explanation` criterion failed) is logged, not edited away. `order-totals` is unlabelled. Quote the result as "9 of 10 on one challenge", not as general accuracy.
 - 20 synthetic samples on two challenges say nothing about the other four challenges, other languages, real student work, or authorship.
 - Samples were drafted by Claude. They may share blind spots with an LLM grader, and the human labels do not remove that.
 - A scored run costs 60 Gemini calls under free-tier rate limits (4 s pause by default).
