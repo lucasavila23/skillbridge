@@ -1,29 +1,25 @@
-import { StudentLoginForm } from "@/components/forms";
+import Link from "next/link";
+import { StudentAuthForm } from "@/components/forms";
 
 export const metadata = { title: "Sign in · SkillBridge", robots: { index: false } };
 
-// Pilot placeholder styled like Google's account chooser. No Google account or OAuth is involved.
 export default async function StudentLogin({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   const { next } = await searchParams;
+  const n = typeof next === "string" ? next : undefined;
   return (
     <div className="mx-auto max-w-md">
       <section className="space-y-6 rounded-2xl border border-slate-200 bg-white px-6 py-8 sm:px-10">
-        <div className="space-y-2 text-center">
-          {/* A plain text "G" in four colours, not Google's logo. */}
-          <div
-            aria-hidden
-            className="inline-block bg-clip-text text-5xl font-bold text-transparent"
-            style={{ backgroundImage: "conic-gradient(from -45deg, #ea4335 0 25%, #4285f4 0 50%, #34a853 0 75%, #fbbc05 0)" }}
-          >
-            G
-          </div>
-          <h1 className="text-2xl font-normal">Sign in with Google</h1>
-          <p className="text-slate-600">to continue to SkillBridge</p>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+          <p className="text-slate-600">Welcome back. Sign in to submit and see your results.</p>
         </div>
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
-          Pilot placeholder: no Google account is used. We only keep the name and email you type.
+        <StudentAuthForm mode="login" next={n} />
+        <p className="text-center text-sm text-slate-600">
+          New to SkillBridge?{" "}
+          <Link href={n ? `/signup?next=${encodeURIComponent(n)}` : "/signup"} className="font-medium text-emerald-700 hover:text-emerald-900">
+            Create an account
+          </Link>
         </p>
-        <StudentLoginForm next={typeof next === "string" ? next : undefined} />
       </section>
     </div>
   );

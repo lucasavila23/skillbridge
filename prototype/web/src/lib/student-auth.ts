@@ -1,14 +1,15 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
-// Pilot placeholder for "Continue with Google": no OAuth, just a signed cookie holding what the student typed.
+// Session for a signed-in student account (email + password, see actions.ts). The cookie holds name and email, signed.
 export const STUDENT_COOKIE = "sb_student";
 export type Student = { name: string; email: string };
 
 // Same rule as reviewer-auth: in production a missing SESSION_SECRET makes sign-in fail closed.
 const secret = () => process.env.SESSION_SECRET || (process.env.NODE_ENV !== "production" ? "dev-secret" : "");
 
-const mac = (payload: string, key: string) => createHmac("sha256", key).update(`student.${payload}`).digest("base64url");
+// "v2": cookies from the placeholder sign-in (no account behind them) no longer verify.
+const mac = (payload: string, key: string) => createHmac("sha256", key).update(`student.v2.${payload}`).digest("base64url");
 
 export function encode(s: Student, key: string) {
   if (!key) throw new Error("NO_SECRET");

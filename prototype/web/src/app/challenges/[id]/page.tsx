@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getChallenge } from "@/lib/challenges";
 import { getStudent } from "@/lib/student-auth";
-import { button, Card, ExampleLabel, RubricTable } from "@/components/ui";
+import { button, buttonGhost, Card, ExampleLabel, RubricTable } from "@/components/ui";
 import { SubmitForm } from "@/components/forms";
 
 // Grading runs inside this page's server action; give the model call room on Vercel.
@@ -50,7 +50,10 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
         <Card className="space-y-3">
           <h2 className="font-semibold">Sign in to start this challenge</h2>
           <p className="text-sm text-slate-600">Your result and certificate use the name and email you sign in with.</p>
-          <Link href={`/login?next=/challenges/${c.id}`} className={button}>Continue with Google</Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href={`/signup?next=/challenges/${c.id}`} className={button}>Create an account</Link>
+            <Link href={`/login?next=/challenges/${c.id}`} className={buttonGhost}>Sign in</Link>
+          </div>
         </Card>
       )}
     </div>
