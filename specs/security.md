@@ -157,3 +157,25 @@ Tests: `helper.test.ts`.
 6. **Free-tier Gemini inputs may be used by Google** ([tech stack](tech-stack.md)). Use only safe test data and tell pilot students.
 7. **The camera check runs only in the browser** and stores no video. Camera-off, tab and paste signals are self-reported by the client and can be forged. They are signals for the reviewer, not proof.
 8. **Upload during an open live session (fixed 2026-11-30).** Up to `67ebe4d`, uploads did not count an open live session, so the session's later `finish()` could hit `ATTEMPT_LIMIT` and leave a result link with no submission. `submitSolution` now refuses the upload when `attemptsUsed` ≥ `MAX_ATTEMPTS`. No unit test covers this guard. Residual: an upload and a session finish at the same instant are not one transaction, the same count-then-insert gap as `createSubmission` (marked `ponytail:` in `store.ts`).
+
+## 7. Live checks on production (2026-11-30)
+
+Run against https://skillbridge-jade-rho.vercel.app at 20:45 Madrid time. `/api/health` reported `version: cb52405`, the merge of PR #41.
+
+| Check | Result | Status |
+|---|---|---|
+| `/api/health` | `ok: true`, `db: "up"`, `grader: "gemini:gemini-3.5-flash-lite"`, `promptVersion: "assessor-v2"` | Pass |
+| Security headers on `/` | `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`. No `Content-Security-Policy` | Pass (CSP is a known limit) |
+| Reviewer pages signed out: `/reviewer`, `/reviewer/metrics`, `/reviewer/<id>` | All redirect to `/reviewer/login` | Pass |
+| Student profile signed out: `/me` | Redirects to `/login` | Pass |
+| Unknown tokens: `/c/<fake>`, `/r/<fake>`, `/u/<fake>` | 404 each | Pass |
+| Session APIs signed out: `POST /api/session/<id>/save` and `/hint` | 401 "Signed out." each | Pass |
+| Bob test: signed in as student B, open student A's result link and live session | Not run yet (needs two test accounts) | To do |
+| Wrong reviewer password refused on the live link | Not run yet | To do |
+
+## 8. Extra checks
+
+- **Dependencies:** `npm audit --omit=dev` in `prototype/web/` found **0 vulnerabilities** (2026-11-30).
+- **Reviewer login test (V-C4):** `src/lib/reviewer-auth.test.ts` adds 6 tests: right password accepted; wrong or empty password refused; no cookie or a forged cookie redirects to `/reviewer/login`; a valid session passes; a session signed with another `SESSION_SECRET` is refused; with the env vars missing in production, login stays closed. Full suite: 82/82 pass.
+- **Spend cap:** not set yet. Recommended: a €10 per month budget alert on the Google Cloud project that holds the Gemini key. Until then, the 2-attempt rule and reviewer approval are the only limits on the sign-up gap in limit 2.
+- **Data retention:** user-test accounts, submissions and session data are deleted within 7 days of each test round, and all pilot data when the course ends, unless a tester asks to keep their certificate. [Proposed rule; team to confirm]

@@ -7,6 +7,8 @@ IE University.
 
 **Live app:** https://skillbridge-jade-rho.vercel.app
 
+**Presentation:** https://canva.link/cdxfw8tx4vdrdnr
+
 **Start here:** [Venture Skeleton v0.1](evidence-log/venture-skeleton.md), the
 whole venture logic on one page.
 
@@ -18,7 +20,7 @@ whole venture logic on one page.
 | `final` tag | https://github.com/lucasavila23/skillbridge/tree/final |
 | Live build | https://skillbridge-jade-rho.vercel.app (footer and [`/api/health`](https://skillbridge-jade-rho.vercel.app/api/health) show the commit it runs) |
 | Backup recording | [prototype/backups/2026-11-30-demo/](prototype/backups/2026-11-30-demo/) |
-| Presentation | _add link_ |
+| Presentation | https://canva.link/cdxfw8tx4vdrdnr (live on 1 and 3 December 2026, Sessions 28 and 29) |
 
 **Phase Evidence Pack**
 
@@ -30,7 +32,9 @@ whole venture logic on one page.
 | Sub-feature 2: reviewer and certificate | [specs/2026-11-29-reviewer-and-certificate/](specs/2026-11-29-reviewer-and-certificate/) |
 | Sub-feature 3: live coding session | [specs/2026-11-30-live-coding-session/](specs/2026-11-30-live-coding-session/) |
 | Ground truth and scored runs | [ground-truth/README.md](prototype/web/ground-truth/README.md), [evals/](prototype/web/evals/) |
-| User testing, both rounds | [user-feedback.md](evidence-log/user-feedback.md) |
+| User testing: round 1 (results), round 2 (planned) | [user-feedback.md](evidence-log/user-feedback.md) |
+| Price, cost floor and metrics | [pricing-and-metrics.md](evidence-log/pricing-and-metrics.md) |
+| AI cost per task (estimate) | [cost-benchmark.md](prototype/cost-benchmark.md) |
 | Architecture overview (diagrams, data model, trust boundaries, failure modes) | [docs/architecture.md](docs/architecture.md) |
 | 19 technical decisions and why | [docs/adr/](docs/adr/README.md) |
 | CI (types, lint, tests, build on every PR) | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
