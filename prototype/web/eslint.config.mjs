@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "ground-truth/**", // sample student submissions, not app code
+    "examples/**", // sample submissions for manual grading tests
   ]),
 ]);
 

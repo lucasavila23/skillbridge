@@ -1,0 +1,53 @@
+{
+  "id": "signup-form",
+  "version": "1",
+  "title": "Build an accessible sign-up form",
+  "companyStyle": "A Valencia e-commerce startup's frontend team",
+  "role": "Frontend intern",
+  "timeEstimate": "2–3 hours",
+  "summary": "Build the sign-up form for our shop so that it validates clearly and works with a keyboard and a screen reader.",
+  "brief": [
+    "Build a sign-up form with four fields: full name, email, password and a required 'I accept the terms' checkbox. Use plain HTML, CSS and JavaScript, or React; no form or UI libraries.",
+    "Validation rules: name is required; email must look like an email; password needs at least 8 characters including a number; the checkbox must be ticked. Show each error next to its field when the user leaves the field and again on submit. On submit with errors, move focus to the first invalid field and keep what the user already typed.",
+    "Accessibility matters as much as the logic: every input has a visible label, errors are linked to their input (aria-describedby and aria-invalid), the whole form works with the keyboard alone, and a success message is announced when the form is valid. Keep the validation rules in a function you can test without a browser."
+  ],
+  "deliverables": [
+    "Your form (HTML/CSS/JS or React components) and tests for the validation function",
+    "README.md: how to open or run it, your approach, and one decision you made and why"
+  ],
+  "rubric": [
+    {
+      "id": "correctness",
+      "title": "Validation works as specified",
+      "description": "All four rules are enforced, errors appear on blur and on submit, focus moves to the first invalid field, and input is kept after an error.",
+      "maxScore": 4,
+      "minScore": 3,
+      "mustPass": true
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessible to everyone",
+      "description": "Visible labels, errors linked with aria-describedby and aria-invalid, full keyboard use, and the success message announced through a live region.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "code-quality",
+      "title": "Clean, testable code",
+      "description": "Validation rules live in a pure function with tests; no duplicated per-field logic; markup and styles are easy to follow.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "explanation",
+      "title": "Explains the work",
+      "description": "The README says how to run it, describes the approach and justifies one decision in the student's own words.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": true
+    }
+  ],
+  "passMark": 11
+}
