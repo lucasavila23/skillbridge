@@ -127,7 +127,7 @@ function ReviewAndCertify({ token, s }: { token: string; s: NonNullable<Awaited<
       </div>
       <form action={chooseCertification} className="flex flex-wrap gap-3">
         <input type="hidden" name="token" value={token} />
-        <button name="choice" value="certify" className={button}>Certify for €15</button>
+        <Link href={`/r/${token}/checkout`} className={button}>Certify for €15</Link>
         <button name="choice" value="decline" className={buttonGhost}>No thanks</button>
       </form>
       <p className="text-xs text-slate-500">
