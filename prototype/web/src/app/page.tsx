@@ -50,9 +50,9 @@ const steps = [
 
 const evidence = [
   { stat: "+6%", text: "new employment after showing a certificate on LinkedIn, and +12% for the weakest profiles.", source: "Athey & Palikot, Stanford field experiment with Coursera learners. Research on certificates in general, not SkillBridge results." },
-  { stat: "24.5%", text: "of under-25s in Spain are unemployed.", source: "INE, Q1 2026" },
-  { stat: "7%", text: "of Big Tech hires are new graduates.", source: "SignalFire, 2025" },
-  { stat: "7% → 15%", text: "of employers report cheating in assessments, double in a year. That's why a person reviews every pass.", source: "ISE, Dec 2025" },
+  { stat: "70%", text: "of employers now use skills-based hiring for entry-level roles, up from 65% a year earlier.", source: "NACE, Job Outlook 2026 (US employers)" },
+  { stat: "3×", text: "more roles open up when people are matched on skills instead of job titles.", source: "LinkedIn Economic Graph, Skills Signal report 2025" },
+  { stat: "2 in 3", text: "employers say skills tests helped them cut bad hires, so they trust proven skill.", source: "TestGorilla, State of Skills-Based Hiring 2025 (a skills-testing company's survey)" },
 ];
 
 const faqs = [
@@ -151,7 +151,7 @@ export default function Home() {
       <section className="bleed bg-slate-950 text-white">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <p className="text-sm font-semibold uppercase tracking-widest text-emerald-300">Why proof of skill matters</p>
-          <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight">Getting a first job is hard. Showing real work helps.</h2>
+          <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight">Employers are hiring for skills. Proof of skill gets you seen.</h2>
           <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {evidence.map((e) => (
               <div key={e.stat} className="flex flex-col gap-3 bg-slate-950 p-6">
