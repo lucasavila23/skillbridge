@@ -6,7 +6,7 @@
 import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { assess, demoCall, geminiCall, PROMPT_VERSION } from "../src/lib/assessor";
+import { assess, demoCall, geminiCall, getGeminiModel, PROMPT_VERSION } from "../src/lib/assessor";
 import { getChallenge } from "../src/lib/challenges";
 import { REPEATS, scoreRun, type ItemResult, type Trial } from "../src/lib/eval-score";
 import { checkSubmission } from "../src/lib/submission-rules";
@@ -74,7 +74,7 @@ async function main() {
   const run = {
     date: new Date().toISOString(),
     commit,
-    grader: demo ? "demo-heuristic (dry run, not a scored run)" : `gemini:${process.env.GEMINI_MODEL || "gemini-2.5-flash"}`,
+    grader: demo ? "demo-heuristic (dry run, not a scored run)" : `gemini:${getGeminiModel()}`,
     settings: { temperature: 0, repeats: REPEATS },
     promptVersion: PROMPT_VERSION,
     thresholds: { agreement: `>= ${score.needed}/${score.total}`, falsePassTrials: 0, injection: "fails every trial" },

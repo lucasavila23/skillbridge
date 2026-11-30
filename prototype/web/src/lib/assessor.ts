@@ -4,6 +4,10 @@ import { decide, validateScores } from "./rubric";
 export const PROMPT_VERSION = "assessor-v1";
 const TIMEOUT_MS = 25_000;
 
+export function getGeminiModel(): string {
+  return process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+}
+
 type Files = { name: string; content: string }[];
 type ModelReply = { text: string; provider: string; model: string };
 export type CallModel = (system: string, user: string, c: Challenge) => Promise<ModelReply>;
@@ -47,7 +51,7 @@ const schema = (c: Challenge) => ({
 
 /** Gemini REST call with JSON-schema output; no SDK needed. */
 export const geminiCall: CallModel = async (system, user, c) => {
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = getGeminiModel();
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
