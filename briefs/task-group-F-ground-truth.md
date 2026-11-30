@@ -11,5 +11,6 @@
 **Delivered:**
 - F1 20 unlabelled samples: `18d2935`.
 - F3 and F4 scorer and runner: `64ccc15`.
-- F2 human labels: **not done**. `labels.json` is `[]`.
+- F2 human labels: **partly done**. 10 `csv-validator` samples, by two external reviewers jointly (not blind); `order-totals` unlabelled.
+- F5 first scored run: **done** 2026-11-30: 9/10, 0 false passes, injection failed 3/3, PASS ([run](../prototype/web/evals/runs/2026-11-30-19-07.json)).
 - F5 scored run: **not done**. `evals/runs/` is empty.

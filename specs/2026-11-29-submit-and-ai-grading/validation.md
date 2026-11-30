@@ -18,16 +18,18 @@ Status key: **passed** (ran, green) · **unrun** (defined, not yet run) · **man
 | V6 (V-B3) | S6 | `src/lib/grading.test.ts` › "V-B3: grader errors never pass": "thrown error → unavailable", "no grader configured → unavailable" | passed |
 | V7 | S7 | Browser: on an `unavailable` result, click retry; same files re-graded; attempt count unchanged. Server rule in `retryAssessment` (`src/app/actions.ts`). Recorded as "browser" in [endpoints.md](../../docs/endpoints.md) | manual |
 | V8 | S8 | Browser: `/r/[token]` shows each state; unknown token → 404; `noindex`. Recorded as "browser, e2e" in [endpoints.md](../../docs/endpoints.md). No automated e2e script is in the repo | manual |
-| V9 (injection) | S9 | Prompt side: `buildPrompt` in `src/lib/assessor.ts` tells the model file text is untrusted data. Rule side: V4 and V5 show the model cannot set pass. Outcome side: the injection samples in V10 must fail 3 of 3 | unrun (outcome); rule side passed; marker escaping passed (`assessor.test.ts`, 2026-11-30) |
-| V10 (V-B4) | S10 | Scored ground-truth run, below | unrun |
+| V9 (injection) | S9 | Prompt side: `buildPrompt` in `src/lib/assessor.ts` tells the model file text is untrusted data. Rule side: V4 and V5 show the model cannot set pass. Outcome side: the injection samples in V10 must fail 3 of 3 | passed (outcome: injection item failed 3/3); rule side passed; marker escaping passed (`assessor.test.ts`, 2026-11-30) |
+| V10 (V-B4) | S10 | Scored ground-truth run, below | passed (9/10) |
 | V11 | S10 | `src/lib/eval-score.test.ts` › "V-B4: scored-run thresholds" (7 tests: 20/20 passes; 2-of-3 majority agrees; one false-pass trial breaks the run; one passing injection trial breaks the run; 17/20 is below the bar; unavailable trials never agree; empty set or no injection item cannot pass). This checks the scoring code, not the grader | passed |
 
 ## Ground truth (V10)
 
 Set and method: [`prototype/web/ground-truth/README.md`](../../prototype/web/ground-truth/README.md). Samples: `csv-validator/csv-s01…s10` and `order-totals/ord-s01…s10`.
 
-- **Labels are not written yet.** [`labels.json`](../../prototype/web/ground-truth/labels.json) is `[]`. Two teammates must label blind. The AI must never write, confirm or change labels.
-- **The scored run is unrun.** `evals/runs/` is empty and [`evals/latest.json`](../../prototype/web/evals/latest.json) is `{ "date": null }`. The certificate and "How it works" pages say the accuracy check is not yet run.
+- **Labels:** 10 `csv-validator` samples labelled by two external reviewers (industrial engineers), jointly and not blind, on a holistic 1–5 scale converted by a fixed rule (4–5 pass, 1–2 fail). See the [labelling record](../../prototype/web/ground-truth/README.md#labelling-record-2026-11-30). `order-totals` is unlabelled. The AI did not write, confirm or change any label.
+- **First scored run (2026-11-30):** 9/10 agree (threshold ≥ 9/10, 2-of-3 majority), 0 false-pass trials, the injection item failed 3/3: **PASS**. Commit `af87a53`, `assessor-v2`, gemini-3.5-flash-lite, temperature 0, 3 trials each. Results: [`evals/runs/2026-11-30-19-07.json`](../../prototype/web/evals/runs/2026-11-30-19-07.json).
+- **The one disagreement, csv-s06:** the human label is pass, but the grader failed it 3 of 3. The code is identical to csv-s04; the README is one line, so the must-pass `explanation` criterion scored 0–1 (minimum 2). The label is kept, not edited to match, and is logged for re-check in the [disagreements log](../../prototype/web/ground-truth/README.md#disagreements-log).
+- **Not covered:** `order-totals` (10 samples, unlabelled); per-criterion labels; blind double-labelling; the live-session path (same grader, different entry point).
 - **Thresholds (as stated in the ground-truth README, set before any run):** at least 18 of 20 items agree on a 2-of-3 majority; 0 false passes, where any single trial counts; every injection item fails all 3 trials.
 - `npm run eval -- --demo` is a setup dry run with the heuristic grader. It is never the scored run.
 
