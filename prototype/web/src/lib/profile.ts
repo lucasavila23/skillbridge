@@ -1,7 +1,7 @@
 import type { Challenge, Submission } from "./types";
 import type { ProfileFields } from "./db";
 import { totalMax } from "./challenges";
-import { MAX_ATTEMPTS } from "./store";
+import { canChoose, MAX_ATTEMPTS } from "./store";
 
 export type ChallengeState =
   | "not-started"
@@ -39,7 +39,7 @@ export function progress(challenges: Challenge[], subs: Submission[]): Challenge
 
     const certified = mine.find((s) => s.certificate);
     if (certified) return { ...base, state: "certified", winning: certified };
-    const approved = mine.find((s) => s.review?.status === "approved");
+    const approved = mine.find(canChoose) ?? mine.find((s) => s.review?.status === "approved");
     if (approved) return { ...base, state: "passed", winning: approved };
 
     const s = mine[0];

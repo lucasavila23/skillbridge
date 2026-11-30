@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ChallengeProgress, ChallengeState } from "@/lib/profile";
 import { initials } from "@/lib/profile";
 import { Badge } from "./ui";
-import { MAX_ATTEMPTS } from "@/lib/store";
+import { canChoose, MAX_ATTEMPTS } from "@/lib/store";
 
 type Person = { name: string; headline?: string; location?: string; github?: string; linkedin?: string; website?: string };
 
@@ -71,7 +71,7 @@ function nextStep(p: ChallengeProgress): [string, string] {
     case "not-started": return ["Start challenge", c];
     case "failed": return ["Try again", c];
     case "certified": return ["View certificate", `/c/${p.winning!.certificate!.token}`];
-    case "passed": return ["Get your certificate", `/r/${p.winning!.resultToken}`];
+    case "passed": return [canChoose(p.winning!) ? "Get your certificate" : "View result", `/r/${p.winning!.resultToken}`];
     default: return ["View result", `/r/${p.latest!.resultToken}`];
   }
 }

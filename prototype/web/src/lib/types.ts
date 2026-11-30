@@ -50,6 +50,7 @@ export type Submission = {
     reason?: string;
     feedbackFinal?: string;
     reviewedAt?: Date;
+    unread?: boolean;
   };
   certification?: { choice: "certify" | "decline"; choseAt: Date };
   certificate?: { token: string; issuedAt: Date };

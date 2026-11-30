@@ -45,7 +45,7 @@ const steps = [
   { icon: "code", title: "Pick a challenge", text: "A 2–3 hour task modelled on a real team's work. Brief and rubric are public before you start." },
   { icon: "doc", title: "Submit your work", text: "Upload your code and a README explaining your approach. Two attempts per challenge." },
   { icon: "spark", title: "AI scores the rubric", text: "Every criterion gets a score and a reason. Fixed rules, not the AI, decide pass or fail." },
-  { icon: "user", title: "A person reviews it", text: "A reviewer checks every pass and edits the feedback. Then you get a shareable certificate." },
+  { icon: "user", title: "An engineer reviews it", text: "You’ll get the decision in your profile. If the engineer approves your work, you can choose a shareable certificate." },
 ] as const;
 
 const evidence = [

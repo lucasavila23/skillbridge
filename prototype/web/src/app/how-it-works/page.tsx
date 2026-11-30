@@ -5,7 +5,7 @@ const steps = [
   ["Pick a challenge", "Each challenge publishes its brief, rubric and passing requirements before you start."],
   ["Submit your work", "Upload up to 5 plain-text code files and a README.md explaining your approach. Two attempts per challenge."],
   ["AI grades each criterion", "The AI scores every rubric criterion with a reason. Fixed rules, not the AI, turn those scores into pass or fail. Your files are treated as data: instructions written inside them are ignored."],
-  ["A person reviews every pass", "A SkillBridge reviewer reads your work and the AI's scores, edits the feedback, and approves or rejects the pass."],
+  ["An engineer reviews every pass", "A SkillBridge engineer checks your work and the AI’s scores. You’ll get a notification in your profile with their decision and a link to your feedback."],
   ["Choose to certify", "After approval you can certify for €15 (free during the pilot). Payment cannot buy a pass."],
   ["Share the certificate", "Your result stays private. Only the certificate link is public, and only if you choose to share it."],
 ];

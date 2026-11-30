@@ -36,6 +36,12 @@ describe("profile progress", () => {
     s.assessment.decision = "pass";
     expect(row([s]).state).toBe("awaiting-review");
   });
+  it("keeps an eligible pass accessible after certification is declined on another attempt", () => {
+    const assessment = { status: "done", decision: "pass", promptVersion: "p" } as const;
+    const eligible = sub({ assessment, review: { status: "approved" } });
+    const declined = sub({ assessment, review: { status: "approved" }, certification: { choice: "decline", choseAt: new Date() } });
+    expect(row([eligible, declined]).winning?.id).toBe(eligible.id);
+  });
 });
 
 describe("profile editing", () => {

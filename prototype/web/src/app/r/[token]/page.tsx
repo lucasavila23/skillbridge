@@ -5,6 +5,7 @@ import { getChallenge } from "@/lib/challenges";
 import { chooseCertification, retryAssessment } from "@/app/actions";
 import { Badge, Card, RubricTable, button, buttonGhost } from "@/components/ui";
 import { CopyLink } from "@/components/forms";
+import { RefreshPendingReview } from "@/components/review-updates";
 
 export const metadata = { robots: { index: false } };
 
@@ -22,7 +23,7 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
     <div className="space-y-6">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-          <span>Private result: save this link, it is the only way back to your result.</span>
+          <span>Keep this result link private.</span>
           <CopyLink path={`/r/${token}`} label="Copy my result link" />
         </div>
         <h1 className="text-2xl font-semibold tracking-tight">{c.title}</h1>
@@ -51,6 +52,11 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
 
       {a.status === "done" && (
         <>
+          {a.decision === "pass" && (
+            <div aria-live="polite">
+              <ReviewAndCertify token={token} s={s} />
+            </div>
+          )}
           <Card className="space-y-4">
             <div className="flex items-center gap-3">
               {a.decision === "pass" ? <Badge tone="green">Pass</Badge> : <Badge tone="red">Not passed</Badge>}
@@ -62,10 +68,10 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
               </p>
             )}
             <RubricTable challenge={c} scores={a.scores} />
-            {a.feedbackDraft && (
+            {(s.review?.feedbackFinal || a.feedbackDraft) && (
               <div className="rounded-lg bg-slate-50 p-4 text-sm text-slate-700">
-                <div className="mb-1 font-medium text-slate-900">Feedback (AI draft)</div>
-                {a.feedbackDraft}
+                <div className="mb-1 font-medium text-slate-900">{s.review?.feedbackFinal ? "Engineer feedback" : "Feedback (AI draft)"}</div>
+                <p className="whitespace-pre-line">{s.review?.feedbackFinal || a.feedbackDraft}</p>
               </div>
             )}
           </Card>
@@ -79,7 +85,6 @@ export default async function ResultPage({ params }: { params: Promise<{ token: 
               )}
             </Card>
           )}
-          {a.decision === "pass" && <ReviewAndCertify token={token} s={s} />}
         </>
       )}
     </div>
@@ -90,9 +95,15 @@ function ReviewAndCertify({ token, s }: { token: string; s: NonNullable<Awaited<
   const r = s.review;
   if (!r || r.status === "pending")
     return (
-      <Card>
+      <Card className="space-y-3">
+        <RefreshPendingReview />
         <Badge tone="slate">Awaiting review</Badge>
-        <p className="mt-3 text-slate-700">A SkillBridge reviewer checks every pass before it can be certified. Come back to this link later.</p>
+        <p className="text-slate-700">
+          A SkillBridge engineer will review your work. We’ll notify you in{" "}
+          <Link href="/me#review-updates" className="text-emerald-700 underline">your profile</Link>{" "}
+          when they finish. This page updates automatically.
+        </p>
+        <p className="text-sm text-slate-600">If the engineer approves your submission, you can choose the €15 certificate. It’s free during the pilot.</p>
       </Card>
     );
   if (r.status === "rejected")
@@ -118,7 +129,7 @@ function ReviewAndCertify({ token, s }: { token: string; s: NonNullable<Awaited<
   if (!canChoose(s)) return null;
   return (
     <Card className="space-y-4">
-      <Badge tone="green">Approved by {r.reviewerName}</Badge>
+      <Badge tone="green">Approved by {r.reviewerName || "a SkillBridge engineer"}</Badge>
       <div>
         <h2 className="text-lg font-semibold">Certify this result for €15</h2>
         <p className="text-sm text-slate-600">

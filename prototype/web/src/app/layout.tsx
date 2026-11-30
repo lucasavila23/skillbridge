@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { getStudent } from "@/lib/student-auth";
+import { countUnreadReviews } from "@/lib/store";
+import { ProfileLink } from "@/components/review-updates";
 import { studentLogout } from "./actions";
 import "./globals.css";
 
@@ -32,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="flex items-center gap-4">
               {student ? (
                 <>
-                  <Link href="/me" className="hover:text-slate-900">Profile</Link>
+                  <ProfileLink unread={await countUnreadReviews(student.email)} />
                   <form action={studentLogout}>
                     <button className="rounded-md border border-slate-300 px-2 py-0.5 text-xs hover:bg-slate-50">Sign out</button>
                   </form>

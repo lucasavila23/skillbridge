@@ -154,6 +154,14 @@ export async function chooseCertification(form: FormData) {
     // Not eligible or already chosen: the page re-renders with the true state.
   }
   revalidatePath(`/r/${token}`);
+  revalidatePath("/me");
+}
+
+export async function markReviewRead(form: FormData) {
+  const student = await getStudent();
+  if (!student) redirect("/login?next=/me");
+  await store.markReviewRead(student.email, String(form.get("id") ?? ""));
+  revalidatePath("/me");
 }
 
 export async function reviewerLogin(_: FormState, form: FormData): Promise<FormState> {

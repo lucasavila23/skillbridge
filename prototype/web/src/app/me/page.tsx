@@ -4,10 +4,12 @@ import { getStudent } from "@/lib/student-auth";
 import { challenges, getChallenge } from "@/lib/challenges";
 import { users } from "@/lib/db";
 import { progress, stats } from "@/lib/profile";
-import { listByEmail, MAX_ATTEMPTS } from "@/lib/store";
+import { canChoose, listByEmail, MAX_ATTEMPTS } from "@/lib/store";
 import type { Submission } from "@/lib/types";
 import { Badge, button, buttonGhost, Card } from "@/components/ui";
 import { ProfileHeader, ProgressCard, Stat } from "@/components/profile";
+import { RefreshPendingReview } from "@/components/review-updates";
+import { markReviewRead } from "@/app/actions";
 
 export const metadata = { title: "Your profile · SkillBridge", robots: { index: false } };
 
@@ -31,6 +33,9 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   const s = stats(rows);
   const certs = list.filter((x) => x.certificate).sort((a, b) => +new Date(b.certificate!.issuedAt) - +new Date(a.certificate!.issuedAt));
   const history = [...list].reverse();
+  const notifications = list.filter((x) => x.review?.unread).sort((a, b) =>
+    (b.review?.reviewedAt?.getTime() ?? 0) - (a.review?.reviewedAt?.getTime() ?? 0));
+  const awaitingReview = list.some((x) => x.review?.status === "pending");
   const person = { ...user, name: user?.name ?? student.name };
   const complete = !!(user?.headline && (user.github || user.linkedin || user.website));
 
@@ -44,6 +49,39 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         <Link href="/me/edit" className={buttonGhost}>Edit profile</Link>
         {user?.isPublic && user.publicId && <Link href={`/u/${user.publicId}`} className={button}>View public profile</Link>}
       </ProfileHeader>
+
+      <section id="review-updates" aria-labelledby="review-heading" className="scroll-mt-24 space-y-3">
+        <h2 id="review-heading" className="text-xl font-semibold tracking-tight">Review notifications</h2>
+        {awaitingReview && <RefreshPendingReview />}
+        {notifications.length === 0 ? (
+          <p className="text-sm text-slate-600">
+            {awaitingReview ? "We’ll post the engineer’s decision here when your review is complete." : "You have no unread review notifications."}
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {notifications.map((submission) => (
+              <li key={submission.id}>
+                <Card className="space-y-3">
+                  <h3 className="font-semibold">{getChallenge(submission.challengeId)?.title ?? submission.challengeId}</h3>
+                  <p className="text-sm text-slate-700">
+                    {submission.review?.status === "approved"
+                      ? `An engineer approved attempt ${submission.attempt}. Your certificate is free during the pilot.`
+                      : `An engineer rejected attempt ${submission.attempt}. Open your result for their reason and feedback.`}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {canChoose(submission) && <Link href={`/r/${submission.resultToken}/checkout`} className={button}>Certify for €15</Link>}
+                    <Link href={`/r/${submission.resultToken}`} className={buttonGhost}>View feedback</Link>
+                    <form action={markReviewRead}>
+                      <input type="hidden" name="id" value={submission.id} />
+                      <button className="text-sm text-slate-600 underline">Mark as read</button>
+                    </form>
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {!complete && (
         <Card className="flex flex-wrap items-center justify-between gap-3">

@@ -1,5 +1,14 @@
 # SkillBridge web app (Phase 1)
 
+## Test the review notification and certification flow
+
+On the `after_submission` branch, run `npm ci` and `npm run dev` from `prototype/web` using Node.js 22. The local demo grader and in-memory store work with empty `GEMINI_API_KEY` and `MONGODB_URI`.
+
+1. Open `/challenges/order-totals`, create a student account, and submit the three files in the [sample submission](examples/order-totals). Leave the **Awaiting review** page open, or close it and return to your profile later.
+2. In a separate browser session, open `/reviewer/login`. The default local password is `dev-reviewer`. Open the student’s submission, enter the engineer’s name and feedback, and choose **Approve pass**.
+3. In the student session, the open result updates automatically. **Profile → Review notifications** shows the decision and a **Certify for €15** link. Confirm the pilot checkout to issue the free, shareable certificate.
+4. To test rejection, submit a second attempt and choose **Reject** with a reason. The notification links to the engineer’s feedback. Only an approved attempt can enter checkout.
+
 ## Run the grader on your computer
 
 Use Node.js 22. From a checkout of the repository, run these commands in a terminal.

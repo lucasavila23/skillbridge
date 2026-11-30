@@ -1,6 +1,6 @@
 # SkillBridge Phase 1: endpoint checklist
 
-**Updated 2026-11-29, branch `integration`.** Every route the pilot needs, with its auth, inputs, rules and how it was checked.
+**Updated 2026-11-30, branch `after_submission`.** Every route the pilot needs, with its auth, inputs, rules and how it was checked.
 
 Phase 1 uses Next.js **server actions** for writes instead of a separate REST API. A server action is still an HTTP endpoint: a `POST` to the page, carrying a `Next-Action` header. Each one has to validate its own input and check its own auth, exactly like an API route. That's why actions are listed here too.
 
@@ -14,7 +14,7 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 | ✅ | `/challenges` | anyone | The two example challenges, price shown up front | Each one labelled "example, not supplied by a company" | browser |
 | ✅ | `/login` | anyone | Sign in with email and password; link to sign-up | `next` limited to relative paths (no open redirect); `noindex` | unit tests, browser |
 | ✅ | `/signup` | anyone | Create an account: name, email, password | Same `next` rule; `noindex` | browser |
-| ✅ | `/me` | signed-in student | Profile: header (name, headline, links), stats, progress per challenge (best score vs pass mark, attempts, next step), certificates, submission history | Redirects to `/login` when signed out; `noindex` | unit tests, browser |
+| ✅ | `/me` | signed-in student | Private review notifications with feedback and eligible checkout links, profile header, stats, progress per challenge, certificates and submission history | Redirects to `/login` when signed out. `noindex`. | unit tests, browser |
 | ✅ | `/me/edit` | signed-in student | Edit name, headline, location, GitHub, LinkedIn, website; public on/off | Same redirect; `noindex` | browser |
 | ✅ | `/u/[id]` | anyone with the link | Public profile: name, headline, links, issued certificates only | 404 unless the owner made it public; never shows email, failed attempts or files; 12-char random id; `noindex` | browser |
 | ✅ | `/r/[token]/checkout` | holder of the result link | Placeholder checkout: order summary, disabled card fields, "no charge" notice | Redirects to the result unless the pass is approved and no choice was made yet | browser |
@@ -40,6 +40,7 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 | ✅ | `studentLogin` | `/login` | email, password, next | | One message for unknown email and wrong password, same timing (dummy hash) plus a 1.5 s delay on failure; signed httpOnly cookie (sameSite=lax, 30 days); fails closed without `SESSION_SECRET` in production; cookies from the old placeholder no longer verify | | unit tests, browser |
 | ✅ | `updateProfile` | `/me/edit` | name, headline, location, github, linkedin, website, isPublic | student | Length limits; links must be http(s), GitHub/LinkedIn must be on their own domain; public id created once and kept; a name change refreshes the session | | unit tests, browser |
 | ✅ | `studentLogout` | header | none | student | Clears the cookie | | browser |
+| ✅ | `markReviewRead` | `/me` | submission id | student | Marks one review notification as read using the signed-in student’s email and the submission id | | unit tests, browser |
 | ✅ | `reviewerLogout` | reviewer pages | none | reviewer | Clears the cookie | | browser |
 | ✅ | `reviewerDecision` | review page | id, decision, reviewerName, feedbackFinal, reason | reviewer | Only a pending review of an AI pass; reject needs a reason; atomic | V-C3 | unit tests, browser |
 
@@ -48,6 +49,7 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 | Status | Route | Who | Returns | Checked by |
 |---|---|---|---|---|
 | ✅ | `GET /api/health` | anyone | `{ ok, version, db, grader, promptVersion }`, no secrets | curl |
+| ✅ | `GET /api/me/review-updates` | signed-in student | Unread review count for this account. Private, uncached. Signed-out requests receive 401. | browser |
 
 ## 4. Outgoing calls (the app is the client)
 
@@ -73,4 +75,4 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 | ➖ | Company sign-up, challenge and rubric editor | The two challenges are team-written examples |
 | ➖ | Real payments | Fake door with a placeholder checkout: the click is recorded, and the certificate is free |
 | ➖ | Feed, teams | Phase 2 in the roadmap |
-| ➖ | Email notifications | Students keep their link; the page tells them to save it |
+| ➖ | Email notifications | The pilot delivers review decisions in the student’s private profile |

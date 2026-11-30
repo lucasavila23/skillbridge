@@ -67,6 +67,17 @@ export async function listPendingReviews() {
   return (await col()).find({ "review.status": "pending" });
 }
 
+export async function countUnreadReviews(email: string) {
+  return (await col()).countDocuments({ email: normaliseEmail(email), "review.unread": true });
+}
+
+export async function markReviewRead(email: string, id: string) {
+  await (await col()).updateOne(
+    { _id: id, email: normaliseEmail(email), "review.unread": true },
+    { $set: { "review.unread": false } },
+  );
+}
+
 /** V-C3: only a pending review of an AI pass can change (guard is in the atomic filter). */
 export async function decideReview(
   id: string,
@@ -79,6 +90,7 @@ export async function decideReview(
     reason: d.reason?.trim() || undefined,
     feedbackFinal: d.feedbackFinal.trim(),
     reviewedAt: new Date(),
+    unread: true,
   };
   const r = await (await col()).updateOne(
     { _id: id, "assessment.decision": "pass", "review.status": "pending" },
@@ -92,7 +104,7 @@ export const canChoose = (s: Submission) =>
 
 /** V-C1/V-C2: fake door, once, only for an approved pass; a double click matches nothing the second time. */
 export async function chooseCertification(token: string, choice: "certify" | "decline") {
-  const set: Record<string, unknown> = { certification: { choice, choseAt: new Date() } };
+  const set: Record<string, unknown> = { certification: { choice, choseAt: new Date() }, "review.unread": false };
   if (choice === "certify") set.certificate = { token: newToken(), issuedAt: new Date() };
   const r = await (await col()).updateOne(
     {

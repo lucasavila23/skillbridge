@@ -49,6 +49,27 @@ describe("V-C3: only an AI pass can be reviewed", () => {
   });
 });
 
+describe("student review notifications", () => {
+  it.each(["approve", "reject"] as const)("posts one private notification when the engineer chooses %s", async (action) => {
+    const s = await make();
+    const other = await make();
+    await store.saveAssessment(s.id, pass);
+    expect(await store.countUnreadReviews(s.email)).toBe(0);
+
+    await store.decideReview(s.id, { action, reason: "Review complete", ...review });
+    await expect(store.decideReview(s.id, { action, reason: "Second decision", ...review })).rejects.toThrow("NOT_REVIEWABLE");
+    expect(await store.countUnreadReviews(s.email)).toBe(1);
+    expect(await store.countUnreadReviews(other.email)).toBe(0);
+
+    await store.markReviewRead(other.email, s.id);
+    expect(await store.countUnreadReviews(s.email)).toBe(1);
+    await store.markReviewRead(s.email.toUpperCase(), s.id);
+    await store.markReviewRead(s.email, s.id);
+    expect(await store.countUnreadReviews(s.email)).toBe(0);
+    expect((await store.getById(s.id))?.review?.feedbackFinal).toBe(review.feedbackFinal);
+  });
+});
+
 describe("V-C1/V-C2: fake door", () => {
   it("refuses before approval, certifies once after, and a second click does nothing", async () => {
     const s = await make();
@@ -56,6 +77,7 @@ describe("V-C1/V-C2: fake door", () => {
     await expect(store.chooseCertification(s.resultToken, "certify")).rejects.toThrow("NOT_ELIGIBLE");
     await store.decideReview(s.id, { action: "approve", ...review });
     await store.chooseCertification(s.resultToken, "certify");
+    expect(await store.countUnreadReviews(s.email)).toBe(0);
     const token = (await store.getById(s.id))?.certificate?.token;
     expect(token).toBeTruthy();
     await expect(store.chooseCertification(s.resultToken, "certify")).rejects.toThrow("NOT_ELIGIBLE");
@@ -73,6 +95,7 @@ describe("V-C1/V-C2: fake door", () => {
     await store.saveAssessment(s.id, pass);
     await store.decideReview(s.id, { action: "approve", ...review });
     await store.chooseCertification(s.resultToken, "decline");
+    expect(await store.countUnreadReviews(s.email)).toBe(0);
     const after = await store.getById(s.id);
     expect(after?.certification?.choice).toBe("decline");
     expect(after?.certificate).toBeUndefined();
