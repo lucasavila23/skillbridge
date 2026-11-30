@@ -12,7 +12,8 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 |---|---|---|---|---|---|
 | ✅ | `/` | anyone | Landing page: why certify, how it works, research figures with sources, challenges modelled on real teams, example certificate | No partner or SkillBridge results claimed | browser |
 | ✅ | `/challenges` | anyone | The two example challenges, price shown up front | Each one labelled "example, not supplied by a company" | browser |
-| ✅ | `/login` | anyone | Placeholder "Continue with Google": name + email only, labelled as a placeholder | `next` limited to relative paths (no open redirect) | unit tests, browser |
+| ✅ | `/login` | anyone | Sign in with email and password; link to sign-up | `next` limited to relative paths (no open redirect); `noindex` | unit tests, browser |
+| ✅ | `/signup` | anyone | Create an account: name, email, password | Same `next` rule; `noindex` | browser |
 | ✅ | `/me` | signed-in student | My submissions: status badge + link to each result | Redirects to `/login` when signed out; `noindex` | browser |
 | ✅ | `/r/[token]/checkout` | holder of the result link | Placeholder checkout: order summary, disabled card fields, "no charge" notice | Redirects to the result unless the pass is approved and no choice was made yet | browser |
 | ✅ | `/challenges/[id]` | anyone (submit: signed-in student) | Brief, rubric and price up front; the submit form once signed in | Unknown id → 404 | browser |
@@ -33,7 +34,8 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 | ✅ | `retryAssessment` | result page | token | the token | Only when status is `unavailable`; never uses up an attempt | V-B3 | browser |
 | ✅ | `chooseCertification` | result page | token, choice | the token | Only for an AI pass **approved** by a reviewer; once only, enforced in the atomic DB update, so a double click can't issue two certificates | V-C1, V-C2 | unit tests (memory + MongoDB), browser |
 | ✅ | `reviewerLogin` | login page | password | | Timing-safe compare; httpOnly, sameSite=strict, 8 h cookie (secure in production); fails closed if the env vars are missing in production; 1.5 s delay on a wrong password | security | browser |
-| ✅ | `studentLogin` | `/login` | name, email, next | | Validates and normalises the email; signed httpOnly cookie (sameSite=lax, 30 days); fails closed without `SESSION_SECRET` in production | | unit tests, browser |
+| ✅ | `studentSignup` | `/signup` | name, email, password, next | | Email normalised and unique (unique index in the `users` collection); password ≥ 8 characters, stored only as a salted scrypt hash; then the same session cookie as sign-in | | unit tests, Atlas check, browser |
+| ✅ | `studentLogin` | `/login` | email, password, next | | One message for unknown email and wrong password, same timing (dummy hash) plus a 1.5 s delay on failure; signed httpOnly cookie (sameSite=lax, 30 days); fails closed without `SESSION_SECRET` in production; cookies from the old placeholder no longer verify | | unit tests, browser |
 | ✅ | `studentLogout` | header | none | student | Clears the cookie | | browser |
 | ✅ | `reviewerLogout` | reviewer pages | none | reviewer | Clears the cookie | | browser |
 | ✅ | `reviewerDecision` | review page | id, decision, reviewerName, feedbackFinal, reason | reviewer | Only a pending review of an AI pass; reject needs a reason; atomic | V-C3 | unit tests, browser |
@@ -64,7 +66,7 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 
 | Status | Endpoint | Note |
 |---|---|---|
-| ➖ | Real Google sign-in (OAuth) | The pilot uses a labelled placeholder that only asks for a name and email |
+| ➖ | Google sign-in (OAuth), password reset by email | Accounts are email + password for now; a reset needs an email service |
 | ➖ | Company sign-up, challenge and rubric editor | The two challenges are team-written examples |
 | ➖ | Real payments | Fake door with a placeholder checkout: the click is recorded, and the certificate is free |
 | ➖ | Public profile, feed, teams | Phase 2 in the roadmap |

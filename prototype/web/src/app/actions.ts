@@ -9,6 +9,9 @@ import { assess } from "@/lib/assessor";
 import { getChallenge } from "@/lib/challenges";
 import { COOKIE, passwordMatches, requireReviewer, sessionValue } from "@/lib/reviewer-auth";
 import { getStudent, safeNext, signStudent, STUDENT_COOKIE } from "@/lib/student-auth";
+import { users } from "@/lib/db";
+import { DUMMY_HASH, hashPassword, PASSWORD_RULE, passwordOk, verifyPassword } from "@/lib/passwords";
+import { newToken } from "@/lib/store";
 
 export type FormState = {
   error?: string;
@@ -46,18 +49,13 @@ export async function submitSolution(_: FormState, form: FormData): Promise<Form
   redirect(`/r/${token}`);
 }
 
-export async function studentLogin(_: FormState, form: FormData): Promise<FormState> {
-  const name = String(form.get("name") ?? "").trim();
-  const email = store.normaliseEmail(String(form.get("email") ?? ""));
-  if (!name) return { error: "Enter your name.", name, email };
-  if (!EMAIL.test(email)) return { error: "Enter a valid email.", name, email };
-  // Keeps the cookie well under the browser's 4 KB limit.
-  if (name.length > 100 || email.length > 254) return { error: "Name or email is too long.", name, email };
+/** Sets the signed session cookie; returns an error message if the server has no SESSION_SECRET. */
+async function startSession(name: string, email: string): Promise<string | null> {
   let value: string;
   try {
     value = signStudent({ name, email });
   } catch {
-    return { error: "Sign-in is not configured on this server.", name, email };
+    return "Sign-in is not configured on this server.";
   }
   (await cookies()).set(STUDENT_COOKIE, value, {
     httpOnly: true,
@@ -66,6 +64,47 @@ export async function studentLogin(_: FormState, form: FormData): Promise<FormSt
     path: "/",
     maxAge: 30 * 24 * 60 * 60,
   });
+  return null;
+}
+
+export async function studentSignup(_: FormState, form: FormData): Promise<FormState> {
+  const name = String(form.get("name") ?? "").trim();
+  const email = store.normaliseEmail(String(form.get("email") ?? ""));
+  const password = String(form.get("password") ?? "");
+  if (!name) return { error: "Enter your name.", name, email };
+  if (!EMAIL.test(email)) return { error: "Enter a valid email.", name, email };
+  // Keeps the cookie well under the browser's 4 KB limit.
+  if (name.length > 100 || email.length > 254) return { error: "Name or email is too long.", name, email };
+  if (!passwordOk(password)) return { error: PASSWORD_RULE, name, email };
+  try {
+    await (await users()).insert({ _id: newToken(), email, name, passwordHash: await hashPassword(password), createdAt: new Date() });
+  } catch (e) {
+    if (e instanceof Error && e.message === "EMAIL_TAKEN")
+      return { error: "An account with this email already exists. Sign in instead.", name, email };
+    return { error: "Could not create your account. Try again.", name, email };
+  }
+  const err = await startSession(name, email);
+  if (err) return { error: err, name, email };
+  redirect(safeNext(form.get("next")));
+}
+
+export async function studentLogin(_: FormState, form: FormData): Promise<FormState> {
+  const email = store.normaliseEmail(String(form.get("email") ?? ""));
+  const password = String(form.get("password") ?? "");
+  let user;
+  try {
+    user = await (await users()).findByEmail(email);
+  } catch {
+    return { error: "Could not sign you in. Try again.", email };
+  }
+  // Always run one hash check, so an unknown email takes as long as a wrong password.
+  const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+  if (!user || !ok) {
+    await new Promise((r) => setTimeout(r, 1500)); // slows down password guessing
+    return { error: "Email or password is wrong.", email };
+  }
+  const err = await startSession(user.name, user.email);
+  if (err) return { error: err, email };
   redirect(safeNext(form.get("next")));
 }
 

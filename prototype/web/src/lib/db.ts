@@ -14,7 +14,22 @@ export type Coll = {
   updateOne(f: Filter, u: { $set: Filter }): Promise<{ matchedCount: number }>;
 };
 
-const g = globalThis as unknown as { __mongo?: Promise<Coll>; __mem?: Map<string, Doc> };
+const g = globalThis as unknown as {
+  __client?: Promise<MongoClient>;
+  __mongo?: Promise<Coll>;
+  __mem?: Map<string, Doc>;
+  __users?: Promise<Users>;
+  __memUsers?: Map<string, User>;
+};
+
+/** One client per server process; a failed connect is not cached, so the next request retries. */
+function client(uri: string) {
+  return (g.__client ??= new MongoClient(uri, { serverSelectionTimeoutMS: 8000 }).connect().catch((e) => {
+    g.__client = undefined;
+    throw e;
+  }));
+}
+const database = (c: MongoClient) => c.db(process.env.MONGODB_DB || "skillbridge");
 
 export function collection(seed: () => Doc[]): Promise<Coll> {
   const uri = process.env.MONGODB_URI;
@@ -28,9 +43,7 @@ export function collection(seed: () => Doc[]): Promise<Coll> {
 }
 
 async function connect(uri: string): Promise<Coll> {
-  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 8000 });
-  await client.connect();
-  const c = client.db(process.env.MONGODB_DB || "skillbridge").collection<Doc>("submissions");
+  const c = database(await client(uri)).collection<Doc>("submissions");
   await Promise.all([
     c.createIndex({ resultToken: 1 }, { unique: true }),
     c.createIndex({ "certificate.token": 1 }, { unique: true, sparse: true }),
@@ -76,4 +89,43 @@ function memory(m: Map<string, Doc>): Coll {
       return { matchedCount: 1 };
     },
   };
+}
+
+// ---- student accounts ----
+export type User = { _id: string; email: string; name: string; passwordHash: string; createdAt: Date };
+export type Users = {
+  findByEmail(email: string): Promise<User | null>;
+  /** Throws EMAIL_TAKEN if the email already has an account (unique index in Mongo). */
+  insert(u: User): Promise<void>;
+};
+
+export function users(): Promise<Users> {
+  const uri = process.env.MONGODB_URI;
+  if (uri)
+    return (g.__users ??= (async () => {
+      const c = database(await client(uri)).collection<User>("users");
+      await c.createIndex({ email: 1 }, { unique: true });
+      return {
+        findByEmail: (email: string) => c.findOne({ email }),
+        insert: async (u: User) => {
+          try {
+            await c.insertOne(u);
+          } catch (e) {
+            if ((e as { code?: number }).code === 11000) throw new Error("EMAIL_TAKEN");
+            throw e;
+          }
+        },
+      };
+    })().catch((e) => {
+      g.__users = undefined;
+      throw e;
+    }));
+  const m = (g.__memUsers ??= new Map());
+  return Promise.resolve({
+    findByEmail: async (email) => m.get(email) ?? null,
+    insert: async (u) => {
+      if (m.has(u.email)) throw new Error("EMAIL_TAKEN");
+      m.set(u.email, u);
+    },
+  });
 }

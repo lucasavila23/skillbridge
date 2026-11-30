@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState } from "react";
 import { checkSubmission } from "@/lib/submission-rules";
-import { reviewerDecision, reviewerLogin, studentLogin, submitSolution, type FormState } from "@/app/actions";
+import { reviewerDecision, reviewerLogin, studentLogin, studentSignup, submitSolution, type FormState } from "@/app/actions";
 import { button, buttonGhost, input } from "./ui";
 
 function ErrorLine({ state }: { state: FormState }) {
@@ -97,21 +97,36 @@ export function LoginForm() {
   );
 }
 
-export function StudentLoginForm({ next }: { next?: string }) {
-  const [state, action, pending] = useActionState(studentLogin, {});
+export function StudentAuthForm({ mode, next }: { mode: "login" | "signup"; next?: string }) {
+  const [state, action, pending] = useActionState(mode === "signup" ? studentSignup : studentLogin, {});
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next ?? ""} />
-      <label className="block space-y-1 text-sm">
-        <span className="font-medium">Name</span>
-        <input name="name" required defaultValue={state.name} className={input} autoComplete="name" />
-      </label>
+      {mode === "signup" && (
+        <label className="block space-y-1 text-sm">
+          <span className="font-medium">Full name (shown on your certificate)</span>
+          <input name="name" required defaultValue={state.name} className={input} autoComplete="name" />
+        </label>
+      )}
       <label className="block space-y-1 text-sm">
         <span className="font-medium">Email</span>
         <input name="email" type="email" required defaultValue={state.email} className={input} autoComplete="email" />
       </label>
+      <label className="block space-y-1 text-sm">
+        <span className="font-medium">Password</span>
+        <input
+          name="password"
+          type="password"
+          required
+          minLength={mode === "signup" ? 8 : undefined}
+          className={input}
+          autoComplete={mode === "signup" ? "new-password" : "current-password"}
+          aria-describedby={mode === "signup" ? "pw-hint" : undefined}
+        />
+        {mode === "signup" && <span id="pw-hint" className="block text-xs text-slate-500">At least 8 characters.</span>}
+      </label>
       <ErrorLine state={state} />
-      <button className={`${button} w-full`} disabled={pending}>Continue</button>
+      <button className={`${button} w-full`} disabled={pending}>{mode === "signup" ? "Create account" : "Sign in"}</button>
     </form>
   );
 }
