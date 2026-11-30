@@ -1,0 +1,53 @@
+{
+  "id": "csv-validator",
+  "version": "1",
+  "title": "Validate a customer CSV export",
+  "companyStyle": "A Madrid SaaS company's data team",
+  "role": "Data engineering intern",
+  "timeEstimate": "2–3 hours",
+  "summary": "Write a small script that checks a customer CSV export and reports every row that would break our import.",
+  "brief": [
+    "Every night our CRM exports customers to a CSV file (columns: customer_id, name, email, country, signup_date). Bad rows break the import into our warehouse, and today someone finds them by hand.",
+    "Write a script, in Python or JavaScript/TypeScript, that reads the file and reports each invalid row with its line number and the reason: a missing required field, an invalid email, a duplicate customer_id, or a signup_date that is not a valid YYYY-MM-DD date.",
+    "Finish with a one-line summary: rows checked, rows valid, rows invalid. The file can contain quoted fields with commas, extra whitespace and a trailing empty line; it can also be empty."
+  ],
+  "deliverables": [
+    "Your script (one or a few files)",
+    "README.md: how to run it, your approach, and one decision you made and why"
+  ],
+  "rubric": [
+    {
+      "id": "correctness",
+      "title": "Detects every error type",
+      "description": "Missing fields, invalid emails, duplicate IDs and invalid dates are all reported with the right line number.",
+      "maxScore": 4,
+      "minScore": 3,
+      "mustPass": true
+    },
+    {
+      "id": "edge-cases",
+      "title": "Handles messy input",
+      "description": "Quoted commas, whitespace, trailing empty lines and an empty file do not crash the script or produce false errors.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "code-quality",
+      "title": "Readable, structured code",
+      "description": "Clear names, small functions, no copy-pasted blocks; uses a CSV parser rather than splitting on commas.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "explanation",
+      "title": "Explains the work",
+      "description": "The README says how to run it, describes the approach and justifies one decision in the student's own words.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": true
+    }
+  ],
+  "passMark": 11
+}

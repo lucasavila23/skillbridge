@@ -1,0 +1,7 @@
+{
+  "name": "validate-customers",
+  "private": true,
+  "type": "module",
+  "dependencies": { "csv-parse": "5.5.6" },
+  "devDependencies": { "tsx": "4.20.6" }
+}

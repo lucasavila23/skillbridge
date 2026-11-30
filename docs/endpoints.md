@@ -1,0 +1,71 @@
+# SkillBridge Phase 1: endpoint checklist
+
+**Updated 2026-11-29, branch `integration`.** Every route the pilot needs, with its auth, inputs, rules and how it was checked.
+
+Phase 1 uses Next.js **server actions** for writes instead of a separate REST API. A server action is still an HTTP endpoint: a `POST` to the page, carrying a `Next-Action` header. Each one has to validate its own input and check its own auth, exactly like an API route. That's why actions are listed here too.
+
+Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, not built · ➖ Phase 2, deliberately not built
+
+## 1. Pages (GET)
+
+| Status | Route | Who | What it shows | Rules | Checked by |
+|---|---|---|---|---|---|
+| ✅ | `/` | anyone | Landing page: why certify, how it works, research figures with sources, challenges modelled on real teams, example certificate | No partner or SkillBridge results claimed | browser |
+| ✅ | `/challenges` | anyone | The two example challenges, price shown up front | Each one labelled "example, not supplied by a company" | browser |
+| ✅ | `/login` | anyone | Placeholder "Continue with Google": name + email only, labelled as a placeholder | `next` limited to relative paths (no open redirect) | unit tests, browser |
+| ✅ | `/me` | signed-in student | My submissions: status badge + link to each result | Redirects to `/login` when signed out; `noindex` | browser |
+| ✅ | `/r/[token]/checkout` | holder of the result link | Placeholder checkout: order summary, disabled card fields, "no charge" notice | Redirects to the result unless the pass is approved and no choice was made yet | browser |
+| ✅ | `/challenges/[id]` | anyone (submit: signed-in student) | Brief, rubric and price up front; the submit form once signed in | Unknown id → 404 | browser |
+| ✅ | `/r/[token]` | holder of the private link | Status: grading / unavailable + retry / fail / pass awaiting review / approved + fake door / rejected + reason / certified + link | 43-char random token; `noindex`; unknown → 404; demo-grader banner | browser, e2e |
+| ✅ | `/c/[token]` | anyone with the link | Name, challenge, date, rubric scores, reviewer feedback and name, method, grader accuracy | Separate token from the result token; only exists after certifying | browser, e2e |
+| ✅ | `/how-it-works` | anyone | Grading method, human review, fake door, accuracy statement | Accuracy comes from the newest **scored** run only | browser |
+| ✅ | `/reviewer/login` | anyone | Password form | | browser |
+| ✅ | `/reviewer` | reviewer | Queue of AI passes waiting for review, oldest first | Redirects to login without a session | browser |
+| ✅ | `/reviewer/[id]` | reviewer | Files, AI scores and draft feedback; approve/reject form | 404 unless the submission is a pending review | browser |
+| ✅ | `/reviewer/metrics` | reviewer | Funnel and the roadmap validation-3 check | Redirects to login without a session | browser |
+| ✅ | 404 page | anyone | Branded "check you copied the whole link" | | browser |
+
+## 2. Server actions (POST)
+
+| Status | Action | Called from | Input | Auth | Rules enforced on the server | V-case | Checked by |
+|---|---|---|---|---|---|---|---|
+| ✅ | `submitSolution` | challenge page | challengeId, files (name and email come from the session) | signed-in student | Upload rules (README, ≤5 code files, ≤100 KB, allowed types, UTF-8, no NUL bytes); max 2 attempts per normalised email; grade on submit; redirect to `/r/[token]` | V-A1–A3, V-B1–B3 | 23 + 9 unit tests, browser |
+| ✅ | `retryAssessment` | result page | token | the token | Only when status is `unavailable`; never uses up an attempt | V-B3 | browser |
+| ✅ | `chooseCertification` | result page | token, choice | the token | Only for an AI pass **approved** by a reviewer; once only, enforced in the atomic DB update, so a double click can't issue two certificates | V-C1, V-C2 | unit tests (memory + MongoDB), browser |
+| ✅ | `reviewerLogin` | login page | password | | Timing-safe compare; httpOnly, sameSite=strict, 8 h cookie (secure in production); fails closed if the env vars are missing in production; 1.5 s delay on a wrong password | security | browser |
+| ✅ | `studentLogin` | `/login` | name, email, next | | Validates and normalises the email; signed httpOnly cookie (sameSite=lax, 30 days); fails closed without `SESSION_SECRET` in production | | unit tests, browser |
+| ✅ | `studentLogout` | header | none | student | Clears the cookie | | browser |
+| ✅ | `reviewerLogout` | reviewer pages | none | reviewer | Clears the cookie | | browser |
+| ✅ | `reviewerDecision` | review page | id, decision, reviewerName, feedbackFinal, reason | reviewer | Only a pending review of an AI pass; reject needs a reason; atomic | V-C3 | unit tests, browser |
+
+## 3. API routes
+
+| Status | Route | Who | Returns | Checked by |
+|---|---|---|---|---|
+| ✅ | `GET /api/health` | anyone | `{ ok, version, db, grader, promptVersion }`, no secrets | curl |
+
+## 4. Outgoing calls (the app is the client)
+
+| Status | Call | Rules |
+|---|---|---|
+| ⚠️ | `POST generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` | temperature 0, JSON schema, 25 s timeout, files sent as untrusted data; invalid output → `unavailable`, never pass. **Not yet called with a real key** |
+| ✅ | MongoDB (`MONGODB_URI`) | Indexes created on connect; a failed connect is retried on the next request |
+
+## 5. Cross-cutting, needed before the hand-in
+
+| Status | Item | Why |
+|---|---|---|
+| ✅ | Security headers: `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (checked with curl) | Result links carry a secret token; without a referrer policy it can leak to any outside site a student clicks |
+| ✅ | `noindex` on the certificate page (checked) | A certificate should be public by link, not found through search engines |
+| ✅ | Slow down wrong reviewer passwords (1.5 s per try) | The reviewer password is the only thing protecting the queue |
+| ⬜ | Deploy (B2), set the env vars, first real Gemini call (B4) | Needs the Atlas, Vercel and Gemini accounts |
+
+## 6. Phase 2: deliberately not built
+
+| Status | Endpoint | Note |
+|---|---|---|
+| ➖ | Real Google sign-in (OAuth) | The pilot uses a labelled placeholder that only asks for a name and email |
+| ➖ | Company sign-up, challenge and rubric editor | The two challenges are team-written examples |
+| ➖ | Real payments | Fake door with a placeholder checkout: the click is recorded, and the certificate is free |
+| ➖ | Public profile, feed, teams | Phase 2 in the roadmap |
+| ➖ | Email notifications | Students keep their link; the page tells them to save it |
