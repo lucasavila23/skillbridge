@@ -5,6 +5,8 @@ companies. Each result becomes a company-calibrated score with a verified
 record of what each student contributed. Group G2, Rapid Prototyping with AI,
 IE University.
 
+**Live app:** https://skillbridge-jade-rho.vercel.app
+
 **Start here:** [Venture Skeleton v0.1](evidence-log/venture-skeleton.md), the
 whole venture logic on one page.
 
