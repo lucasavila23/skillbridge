@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { getChallenge } from "@/lib/challenges";
 import { getStudent } from "@/lib/student-auth";
 import { button, buttonGhost, Card, ExampleLabel, RubricTable } from "@/components/ui";
-import { SubmitForm } from "@/components/forms";
+import { SESSION_MINUTES } from "@/lib/session";
+import { MAX_ATTEMPTS } from "@/lib/store";
 
 // Grading runs inside this page's server action; give the model call room on Vercel.
 export const maxDuration = 60;
@@ -43,8 +44,13 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
 
       {student ? (
         <Card className="space-y-3">
-          <h2 className="font-semibold">Submit your solution</h2>
-          <SubmitForm challengeId={c.id} student={student} />
+          <h2 className="font-semibold">Live coding session · {SESSION_MINUTES} minutes</h2>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+            <li>Write and run your code in the browser, in one sitting. The clock does not pause.</li>
+            <li>Your camera stays on, but nothing is recorded. Tab switches and pastes are noted for the reviewer.</li>
+            <li>An AI helper gives hints, not answers. Starting uses one of your {MAX_ATTEMPTS} attempts.</li>
+          </ul>
+          <Link href={`/challenges/${c.id}/live`} className={button}>Get ready</Link>
         </Card>
       ) : (
         <Card className="space-y-3">
