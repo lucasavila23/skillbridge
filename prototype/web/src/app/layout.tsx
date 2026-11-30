@@ -20,8 +20,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
-        <header className="border-b border-slate-200 bg-white">
-          <nav className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 text-sm text-slate-600">
+        <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur">
+          <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 text-sm text-slate-600">
             <div className="flex items-center gap-5">
               <Link href="/" className="text-lg font-semibold tracking-tight text-slate-900">
                 Skill<span className="text-indigo-600">Bridge</span>
@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </nav>
         </header>
         <main className="mx-auto max-w-4xl px-4 py-8">{children}</main>
-        <footer className="mx-auto max-w-4xl px-4 pb-8 text-xs text-slate-500">
+        <footer className="mx-auto max-w-4xl px-4 pt-6 pb-8 text-xs text-slate-500">
           Pilot prototype. Challenges are examples written by the SkillBridge team; payments are not live.
           <span className="float-right font-mono">v {version}</span>
         </footer>
