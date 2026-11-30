@@ -1,0 +1,53 @@
+{
+  "id": "rate-limiter",
+  "version": "1",
+  "title": "Rate-limit a public API by key",
+  "companyStyle": "A Madrid fintech's platform team",
+  "role": "Backend intern",
+  "timeEstimate": "2–3 hours",
+  "summary": "Write the component that decides whether each API request is allowed, so one noisy client can't slow everyone down.",
+  "brief": [
+    "Our public API lets each API key make at most N requests in any rolling window of W seconds. Write a RateLimiter class in Python or TypeScript with one method, check(api_key), that returns whether the request is allowed and, if not, how many milliseconds until the next request would be allowed.",
+    "Requirements: limits are counted separately per key; the window is rolling, not reset on the minute; a refused request does not use up quota; and memory must not keep growing for keys that stopped calling. Take the current time from an injectable clock so the limiter can be tested without sleeping.",
+    "Write tests that show the limit, the rolling window, independent keys and the retry time. You don't need a web server or a database: a single process with in-memory state is fine, and the README should say what would change with several servers."
+  ],
+  "deliverables": [
+    "Your rate limiter and its tests",
+    "README.md: how to run the tests, your approach, and one decision you made and why"
+  ],
+  "rubric": [
+    {
+      "id": "correctness",
+      "title": "Enforces the limit correctly",
+      "description": "Allows exactly N requests per rolling window per key, refused requests use no quota, and the retry time is accurate.",
+      "maxScore": 4,
+      "minScore": 3,
+      "mustPass": true
+    },
+    {
+      "id": "testing",
+      "title": "Tested without sleeping",
+      "description": "Uses an injected clock; tests cover the limit, the rolling window, independent keys and the retry time.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "code-quality",
+      "title": "Simple, bounded design",
+      "description": "Small readable class, old timestamps are dropped so memory stays bounded, no needless abstractions.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "explanation",
+      "title": "Explains the work",
+      "description": "The README says how to run it, explains the algorithm choice and what changes with several servers, in the student's own words.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": true
+    }
+  ],
+  "passMark": 11
+}

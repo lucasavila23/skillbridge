@@ -1,0 +1,53 @@
+{
+  "id": "retention-sql",
+  "version": "1",
+  "title": "Weekly signup cohorts and week-1 retention",
+  "companyStyle": "A Barcelona subscription app's growth team",
+  "role": "Data analyst intern",
+  "timeEstimate": "1–2 hours",
+  "summary": "Write one SQL query that groups users into weekly signup cohorts and shows how many came back in their second week.",
+  "brief": [
+    "We have two tables. users(user_id, signup_date) holds one row per user. events(user_id, event_date, event_type) holds one row per action in the app, and a user can have many events on the same day.",
+    "Write a single SQL query (SQLite or PostgreSQL, say which) that returns one row per signup cohort week, with weeks starting on Monday: cohort_week, cohort_size, retained_week1 and retention_pct rounded to one decimal.",
+    "A user counts as retained in week 1 if they have at least one event between 7 and 13 days after their signup date, inclusive. Users with no events at all still belong to their cohort, and a cohort where nobody came back must still appear with 0. Order the result by cohort_week."
+  ],
+  "deliverables": [
+    "Your query (a .sql file), plus any small test data you used",
+    "README.md: which SQL dialect, how to run it, your approach, and one decision you made and why"
+  ],
+  "rubric": [
+    {
+      "id": "correctness",
+      "title": "Correct cohorts and retention",
+      "description": "Monday-based cohort weeks, the 7–13 day window applied per user, each user counted once, and the percentage computed from distinct users.",
+      "maxScore": 4,
+      "minScore": 3,
+      "mustPass": true
+    },
+    {
+      "id": "edge-cases",
+      "title": "Handles awkward data",
+      "description": "Users with no events, several events on one day, events before signup and cohorts with zero retained users give the right numbers.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "code-quality",
+      "title": "Readable SQL",
+      "description": "Named steps (CTEs or clear subqueries), meaningful aliases, no repeated logic; another analyst could change the window easily.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "explanation",
+      "title": "Explains the work",
+      "description": "The README names the dialect, says how to run the query, and justifies one decision in the student's own words.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": true
+    }
+  ],
+  "passMark": 11
+}

@@ -1,0 +1,53 @@
+{
+  "id": "nif-validator",
+  "version": "1",
+  "title": "Validate Spanish DNI and NIE numbers",
+  "companyStyle": "A Spanish neobank's onboarding team",
+  "role": "Software engineering intern",
+  "timeEstimate": "1–2 hours",
+  "summary": "Write the check that catches mistyped Spanish ID numbers before a new customer's application reaches compliance.",
+  "brief": [
+    "New customers type their DNI (8 digits and a control letter, e.g. 12345678Z) or NIE (X, Y or Z, 7 digits and a control letter, e.g. X1234567L) into our app. Typos send applications to manual review and delay account opening by days.",
+    "Write a function, in JavaScript/TypeScript or Python, that takes the raw input and returns whether it is valid, which type it is (DNI or NIE), the normalised value, and a short reason when it is not valid. The control letter is the remainder of the number divided by 23 looked up in TRWAGMYFPDXBNJZSQVHLCKE; for a NIE, replace X, Y or Z with 0, 1 or 2 first.",
+    "People type IDs in many ways: lower case, spaces, dots and hyphens (12.345.678-z), and leading or trailing whitespace should all be accepted. Wrong length, letters in the wrong place and a wrong control letter should be rejected with different reasons. Include tests."
+  ],
+  "deliverables": [
+    "Your function and its tests",
+    "README.md: how to run the tests, your approach, and one decision you made and why"
+  ],
+  "rubric": [
+    {
+      "id": "correctness",
+      "title": "Validates DNI and NIE correctly",
+      "description": "Correct control-letter check for both types, including the X/Y/Z prefix for NIE; valid IDs accepted, wrong letters rejected.",
+      "maxScore": 4,
+      "minScore": 3,
+      "mustPass": true
+    },
+    {
+      "id": "edge-cases",
+      "title": "Handles real-world input",
+      "description": "Accepts lower case, spaces, dots, hyphens and surrounding whitespace; gives distinct reasons for wrong length, bad format and wrong letter.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "code-quality",
+      "title": "Clear, tested code",
+      "description": "Small readable function, the letter table defined once, and tests covering valid, invalid and messy inputs.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": false
+    },
+    {
+      "id": "explanation",
+      "title": "Explains the work",
+      "description": "The README says how to run it, describes the approach and justifies one decision in the student's own words.",
+      "maxScore": 4,
+      "minScore": 2,
+      "mustPass": true
+    }
+  ],
+  "passMark": 11
+}

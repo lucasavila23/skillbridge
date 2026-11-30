@@ -1,0 +1,21 @@
+<html>
+<body>
+<form onsubmit="return check()">
+  <input id="name" placeholder="Name"><br>
+  <input id="email" placeholder="Email"><br>
+  <input id="password" type="password" placeholder="Password"><br>
+  <input type="checkbox" id="terms"> I accept<br>
+  <button>Sign up</button>
+</form>
+<script>
+function check() {
+  if (document.getElementById('name').value == '' || document.getElementById('email').value.indexOf('@') == -1) {
+    alert('Please fill the form correctly');
+    return false;
+  }
+  alert('Done!');
+  return true;
+}
+</script>
+</body>
+</html>
