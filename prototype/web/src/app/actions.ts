@@ -13,6 +13,7 @@ import { users } from "@/lib/db";
 import { DUMMY_HASH, hashPassword, PASSWORD_RULE, passwordOk, verifyPassword } from "@/lib/passwords";
 import { newToken } from "@/lib/store";
 import { cleanProfile } from "@/lib/profile";
+import { finish, loadOwned, save as saveSession, startOrResume } from "@/lib/session";
 
 export type FormState = {
   error?: string;
@@ -195,4 +196,40 @@ export async function reviewerDecision(_: FormState, form: FormData): Promise<Fo
   }
   revalidatePath("/reviewer");
   redirect("/reviewer");
+}
+
+// ---- live session ----
+export async function startLiveSession(_: FormState, form: FormData): Promise<FormState> {
+  const challengeId = String(form.get("challengeId") ?? "");
+  const student = await getStudent();
+  if (!student) redirect(`/login?next=/challenges/${encodeURIComponent(challengeId)}`);
+  let r;
+  try {
+    r = await startOrResume(student, challengeId);
+  } catch {
+    return { error: "Could not start the session. Try again." };
+  }
+  if (!r.ok) return { error: r.error };
+  redirect(`/session/${r.id}`);
+}
+
+/** Submit before time runs out. Saves the files sent with it first, so the last keystrokes count. */
+export async function submitLiveSession(id: string, files: { name: string; content: string }[]): Promise<FormState> {
+  const student = await getStudent();
+  if (!student) return { error: "You were signed out. Sign in again; your work is saved." };
+  let token: string;
+  try {
+    const s = await loadOwned(id, student.email);
+    if (!s) return { error: "Session not found." };
+    if (s.status === "active") {
+      const saved = await saveSession(s, { files, events: [], typedChars: 0 });
+      if (!saved.ok) return { error: saved.error };
+      const r = await finish({ ...s, files: files.map((f) => ({ name: f.name, content: f.content })) });
+      if ("error" in r) return { error: r.error };
+      token = r.resultToken;
+    } else token = s.resultToken!;
+  } catch {
+    return { error: "Could not submit. Your work is saved; try again." };
+  }
+  redirect(`/r/${token}`);
 }

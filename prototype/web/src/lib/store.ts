@@ -22,6 +22,8 @@ export async function createSubmission(input: {
   name: string;
   email: string;
   files: { name: string; content: string }[];
+  resultToken?: string;
+  session?: Submission["session"];
 }): Promise<Submission> {
   const challenge = getChallenge(input.challengeId);
   if (!challenge) throw new Error("Unknown challenge");
@@ -32,7 +34,7 @@ export async function createSubmission(input: {
   const s: Doc = {
     _id: id,
     id,
-    resultToken: newToken(),
+    resultToken: input.resultToken ?? newToken(),
     challengeId: challenge.id,
     challengeVersion: challenge.version,
     name: input.name.trim(),
@@ -41,6 +43,7 @@ export async function createSubmission(input: {
     attempt: attempts + 1,
     createdAt: new Date(),
     assessment: { status: "pending", promptVersion: PROMPT_VERSION },
+    ...(input.session ? { session: input.session } : {}),
   };
   await (await col()).insertOne(s);
   return s;

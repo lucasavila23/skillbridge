@@ -1,6 +1,6 @@
 # SkillBridge Phase 1: endpoint checklist
 
-**Updated 2026-11-29, branch `integration`.** Every route the pilot needs, with its auth, inputs, rules and how it was checked.
+**Updated 2026-11-30, branch `feat-live-session`.** Every route the pilot needs, with its auth, inputs, rules and how it was checked.
 
 Phase 1 uses Next.js **server actions** for writes instead of a separate REST API. A server action is still an HTTP endpoint: a `POST` to the page, carrying a `Next-Action` header. Each one has to validate its own input and check its own auth, exactly like an API route. That's why actions are listed here too.
 
@@ -24,7 +24,9 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 | ✅ | `/how-it-works` | anyone | Grading method, human review, fake door, accuracy statement | Accuracy comes from the newest **scored** run only | browser |
 | ✅ | `/reviewer/login` | anyone | Password form | | browser |
 | ✅ | `/reviewer` | reviewer | Queue of AI passes waiting for review, oldest first | Redirects to login without a session | browser |
-| ✅ | `/reviewer/[id]` | reviewer | Files, AI scores and draft feedback; approve/reject form | 404 unless the submission is a pending review | browser |
+| ✅ | `/reviewer/[id]` | reviewer | Files, AI scores and draft feedback; approve/reject form. For a live session: integrity signals (time, camera off, tab away, pastes, typed, helper questions, runs), timeline, paste list, helper chat, code history replay | 404 unless the submission is a pending review; signals are shown as information, nothing auto-fails | browser |
+| ⬜ | `/challenges/[id]/live` | signed-in student | Camera check and the rules before starting a live session | Redirects to `/login` when signed out. Built by another branch, verify after merge | |
+| ⬜ | `/session/[id]` | the session's owner | Live workspace: editor, timer, AI helper | 404 for anyone but the owner (by email); an expired session is submitted on open. Built by another branch, verify after merge | |
 | ✅ | `/reviewer/metrics` | reviewer | Funnel and the roadmap validation-3 check | Redirects to login without a session | browser |
 | ✅ | 404 page | anyone | Branded "check you copied the whole link" | | browser |
 
@@ -41,6 +43,8 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 | ✅ | `updateProfile` | `/me/edit` | name, headline, location, github, linkedin, website, isPublic | student | Length limits; links must be http(s), GitHub/LinkedIn must be on their own domain; public id created once and kept; a name change refreshes the session | | unit tests, browser |
 | ✅ | `studentLogout` | header | none | student | Clears the cookie | | browser |
 | ✅ | `reviewerLogout` | reviewer pages | none | reviewer | Clears the cookie | | browser |
+| ✅ | `startLiveSession` | `/challenges/[id]/live` | challengeId | student | Resumes the running session for that challenge, or starts one (uses an attempt; max 2); 90-minute deadline; an expired unfinished one is submitted first | | unit tests |
+| ✅ | `submitLiveSession` | `/session/[id]` | id, files | the session's owner | Saves the files (upload rules) then submits once, atomically, so a double click can't submit twice; grades; redirect to `/r/[token]` | | unit tests |
 | ✅ | `reviewerDecision` | review page | id, decision, reviewerName, feedbackFinal, reason | reviewer | Only a pending review of an AI pass; reject needs a reason; atomic | V-C3 | unit tests, browser |
 
 ## 3. API routes
@@ -48,6 +52,8 @@ Legend: ✅ built and checked · ⚠️ built, with a gap noted · ⬜ needed, n
 | Status | Route | Who | Returns | Checked by |
 |---|---|---|---|---|
 | ✅ | `GET /api/health` | anyone | `{ ok, version, db, grader, promptVersion }`, no secrets | curl |
+| ✅ | `POST /api/session/[id]/save` | the session's owner | Autosave: files validated with the upload rules; events sanitised (known types only, ≤200 per save); snapshot at most once a minute; 401 signed out, 404 not yours, 409 once submitted | unit tests |
+| ⬜ | `POST /api/session/[id]/hint` | the session's owner | AI helper: ≤30 questions per session, ≤1000 chars each; chat saved to the session; gives hints, never the solution. Built by another branch, verify after merge | |
 
 ## 4. Outgoing calls (the app is the client)
 
