@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getByCertToken } from "@/lib/store";
 import { getChallenge } from "@/lib/challenges";
-import { Badge, Card, ExampleLabel, RubricTable } from "@/components/ui";
+import { Badge, button, Card, ExampleLabel, RubricTable } from "@/components/ui";
 import { CopyLink } from "@/components/forms";
 import { accuracy } from "@/lib/accuracy";
 
@@ -25,7 +25,8 @@ export default async function CertificatePage({ params }: { params: Promise<{ to
           passed <span className="font-medium">{c.title}</span> ({c.role}) on {date(s.certificate.issuedAt)}.
         </p>
         <ExampleLabel />
-        <div>
+        <div className="flex flex-wrap gap-2">
+          <a href={`/c/${token}/pdf`} target="_blank" rel="noopener" className={button}>Download PDF</a>
           <CopyLink path={`/c/${token}`} label="Copy link to share" />
         </div>
       </Card>
